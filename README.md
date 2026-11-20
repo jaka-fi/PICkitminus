@@ -1,9 +1,9 @@
-PICkit- software suite
-======================
+PKM software suite
+==================
 
-__Update 27.9.2026. The device file and downloads of all releases have been removed due to copyright violation claim from PICkitPlus team. I need to remove about 400 devices from the device file which PICkitPlus team have added or fixed. This will take time, but I try to get the cleaned device file and downloads back some day.__
+__Update 20.11.2026. The software name will change to PKM programmer. The Github URL will then change too. I try to get the downloads back with the new software name within few weeks. Thank you for your patience.__
 
-You can use your trusty old PICkit2 and PICkit3 with the new Microchip PIC microcontrollers with PICkitminus program. It adds support for many chips not covered by the original PICkit software. This repository has the GUI version of the software. See my another repository for the command line version, pk2cmd. Both will automatically detect PICkit2, PICkit3 and PKOB. The PICkit3 firmware is improved and now supports all the features as PICkit2 does.
+You can use your trusty old PICkit2 and PICkit3 with the new Microchip PIC microcontrollers with PKM. It adds support for many chips not covered by the original PICkit software. This repository has the GUI version of the software. See my another repository for the command line version, pk2cmd. Both will automatically detect PICkit2, PICkit3 and PKOB. The PICkit3 firmware is improved and now supports all the features as PICkit2 does.
 
 ![pickit2_pic18f26k83](https://github.com/user-attachments/assets/9ed3ad52-864f-4cc0-949c-1b05b7e3892c)
 
@@ -25,14 +25,12 @@ Features
 - Retains all the good features from original Microchip PICkit2 and PICkit3 stand-alone software
 
 About the device file
------------------
+---------------------
 The device file, PK2DeviceFile.dat contains information of different chips and all the scripts needed to program them. This file was maintained by Microchip until 2012 when the last PICkit3 software was released. The device file 1.62.15 supported 639 devices.
 
 After the official support ended, many people started to modify the device file with the [editor by dougy83](https://sites.google.com/site/pk2devicefileeditor/). The result was many different versions of the device file which supported slightly different devices. Also many incorrectly created/copied devices creeped into the device files that time. I also shared a fork on my web site, to which I had added or corrected some devices which I used in my projects. The last version was 1.63.149 from 13.2.2017, supporting 743 devices.
 
-When Anobium started the PICkitplus project, he made a huge effort to gather all the different device files floating around, and merged those into one file with all devices created so far. He also added many new devices, fixed problems with existing devices, and most importantly, added PIC16 and PIC18 MSB1st families, partly based on work of bequest333. The last openly published PICkitplus device file 2.63.218.15 at [Anobium's Github repo](https://github.com/Anobium/PICKitPlus/releases) from December 2020 has 969 devices. I used this as starting point for PICkitminus.
-
-If you want to support Anobium's efforts and contribution to the device file, consider buying the [PICkitPlus software](https://www.pickitplus.co.uk/).
+The device file used on this project is based on work by [Bequest333](https://www3.hp-ez.com/hp/bequest333/page112), but there are many devices added or fixed by other contributors, too.
 
 Notes on PICkit3 and PKOB
 -------------------------
@@ -82,7 +80,6 @@ Thanks
 I haven't developed these software all by myself. The biggest part has of course been Microchip's original work, and all the contributions they had received from PICkit2 users. In addition to that, I have used work from other people. My thanks go to all contributions listed below:
 
 - bequest333 [for initially adding support for MSB 1st chips](https://www.eevblog.com/forum/microcontrollers/pic16f18857-programming-with-pickit2/)
-- Anobium from [PICkitPlus](https://www.pickitplus.co.uk/) team for [providing updated device file until 2020](https://github.com/Anobium/PICKitPlus/releases)
 - dougy83 for creating [device file editor](https://sites.google.com/site/pk2devicefileeditor/)
 - Miklós Márton for [adding PICkit3 support to pk2cmd](https://github.com/martonmiklos/pk2cmd)
 - timijk, scasis and TrevorW for [adding support for all PIC32MX](https://forum.microchip.com/s/topic/a5C3l000000MOXFEA4/t324373)
