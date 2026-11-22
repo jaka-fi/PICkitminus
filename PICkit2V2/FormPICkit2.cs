@@ -767,6 +767,9 @@ using Pk3h = PICkit2V2.PK3Helpers;
 // version 3.28.06 - 8 Sep 2026 JAKA
 // Feature: Add support to Linux / Mono. Thanks to Eric Wheeler
 // Feature: PIC32AK support. So far just reading. Requires new programmer firmware
+//
+// version 3.28.07 - 22 Nov 2026 JAKA
+// Feature: PIC32AK / dsPIC33AK write support.
 
 
 namespace PICkit2V2
@@ -1242,7 +1245,12 @@ namespace PICkit2V2
 		{
 			if (numUpDnVDD.Enabled)
 			{ // don't set limits if self-powered
-				numUpDnVDD.Maximum = (decimal)Pk2.DevFile.PartsList[Pk2.ActivePart].VddMax;
+				//numUpDnVDD.Maximum = (decimal)Pk2.DevFile.PartsList[Pk2.ActivePart].VddMax;
+				// TODO: Set limits based on connected PICkit type
+				if (Pk2.DevFile.PartsList[Pk2.ActivePart].VddMax >= 5.0)
+					numUpDnVDD.Maximum = 5.0M;
+				else
+					numUpDnVDD.Maximum = (decimal)Pk2.DevFile.PartsList[Pk2.ActivePart].VddMax;
 				numUpDnVDD.Minimum = (decimal)Pk2.DevFile.PartsList[Pk2.ActivePart].VddMin;
 				// set unsupported part to current family Vdd Max/Min
 				if (Pk2.ActivePart != 0)
@@ -1257,7 +1265,7 @@ namespace PICkit2V2
 					{
 						numUpDnVDD.Value = 3.3M; // set to 3.3 V nominal
 					}
-					else if (Pk2.DevFile.PartsList[Pk2.ActivePart].VddMax == 5.0)
+					else if (Pk2.DevFile.PartsList[Pk2.ActivePart].VddMax >= 5.0)
 					{
 						numUpDnVDD.Value = 5.0M; // set to 5.0 V nominal
 					}
@@ -1633,7 +1641,7 @@ namespace PICkit2V2
 				}
 				displayStatusWindow.BackColor = Color.Salmon;
 				displayStatusWindow.Text =
-					"No PICkit devices found.  Check USB connections\nand use Tools -> Check Communication to retry.";
+					"No programmers found.  Check USB connections\nand use Tools -> Check Communication to retry.";
 				//Pk2.DisconnectPICkit2Unit();		// Ensures read and write handles are null if no device found, doesn't seem to be needed
 				return false;
 			}
@@ -3994,7 +4002,8 @@ namespace PICkit2V2
 							if (((wordsRead % 0x8000) == 0)
 									&& (Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemAddrSetScript != 0)
 									&& (Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemAddrBytes != 0)
-									&& (Pk2.DevFile.Families[Pk2.GetActiveFamily()].BlankValue > 0xFFFF))
+									&& (Pk2.DevFile.Families[Pk2.GetActiveFamily()].BlankValue > 0xFFFF)
+									&& !Pk2.FamilyIsdsPIC33AK())
 							{ //PIC24 must update TBLPAG
 								Pk2.DownloadAddress3(0x10000 * (wordsRead / 0x8000));
 								Pk2.RunScript(KONST.PROGMEM_ADDRSET, 1);
@@ -5031,7 +5040,8 @@ namespace PICkit2V2
 					qWordWriteAddressWords = 1;
 				int scriptRunsToUseDownload = KONST.DownLoadBufferSize /
 					((wordsPerWrite + qWordWriteAddressWords) * bytesPerWord);
-				int wordsPerLoop = scriptRunsToUseDownload * (wordsPerWrite + qWordWriteAddressWords);
+				//int wordsPerLoop = scriptRunsToUseDownload * (wordsPerWrite + qWordWriteAddressWords);
+				int wordsPerLoop = scriptRunsToUseDownload * wordsPerWrite;
 				int wordsWritten = 0;
 
 				// PIC24/dsPIC: handle cases where wordsPerWrite would cause TBLPAG update to not happen at 0x8000
@@ -5061,14 +5071,32 @@ namespace PICkit2V2
 					scriptRunsToUseDownload = 1;
 					wordsPerLoop = wordsPerWrite;
 				}
-				// align end on next loop boundary                 
-				int writes = (endOfBuffer + 1) / wordsPerLoop;
-				if (((endOfBuffer + 1) % wordsPerLoop) > 0)
+				// align end on next loop boundary
+				int writes = 0;
+				if (!Pk2.FamilyIsdsPIC33AK())
 				{
-					writes++;
+					writes = (endOfBuffer + 1) / wordsPerLoop;
+					if (((endOfBuffer + 1) % wordsPerLoop) > 0)
+					{
+						writes++;
+					}
+					endOfBuffer = writes * wordsPerLoop;
 				}
-				endOfBuffer = writes * wordsPerLoop;
+                else
+                {
+					// endOfBuffer is the INDEX of the last used word, so the count is endOfBuffer + 1.
+					// Round the count up to whole quadwords only (not whole download chunks).
+					endOfBuffer = ((endOfBuffer + 1 + wordsPerWrite - 1) / wordsPerWrite) * wordsPerWrite;
+				}
+				/*if (Pk2.FamilyIsdsPIC33AK())
+					writes = (endOfBuffer) / wordsPerLoop;
+				int lastLoopScriptRuns = ((endOfBuffer) - (writes * wordsPerLoop)) / wordsPerWrite;*/
 
+				// dsPIC33AK debug:
+				/*displayStatusWindow.Text = string.Format("eOB= {0} scRns= {1} lastScRn = {2}", endOfBuffer, scriptRunsToUseDownload, lastLoopScriptRuns);
+				displayStatusWindow.Text += string.Format("\nwrites= {0} wdPerLp= {1} wdPerWr = {2}", writes, wordsPerLoop, wordsPerWrite);
+				Thread.Sleep(2000);*/
+				
 				progressBar1.Maximum = (int)endOfBuffer / wordsPerLoop;
 
 				if (useProgExec33())
@@ -5109,15 +5137,26 @@ namespace PICkit2V2
 						{
 							if (wordsWritten == endOfBuffer)
 							{
-								break; // for cases where ProgramMemSize%WordsPerLoop != 0
+									break; // for cases where ProgramMemSize%WordsPerLoop != 0
 							}
 
 							if (Pk2.FamilyIsdsPIC33AK())
                             {
 								if (word % wordsPerWrite == 0)
                                 {
+									int currentAddress = wordsWritten * Pk2.DevFile.Families[Pk2.GetActiveFamily()].AddressIncrement + (int)KONST.P33AK_PROGRAM_FLASH_START_ADDR; ;
+									//displayStatusWindow.Text = string.Format("word= 0x{0:X8} wordswr= 0x{1:X8} currAdr= 0x{2:X8}", word, wordsWritten, currentAddress);
+									//Thread.Sleep(500);
+									downloadBuffer[downloadIndex++] = (byte)(currentAddress & 0xFF);
+									checksumPk2Go += (byte)(currentAddress & 0xFF);
 
-                                }
+									for (int bite = 1; bite < bytesPerWord; bite++)
+									{
+										currentAddress >>= 8;
+										downloadBuffer[downloadIndex++] = (byte)(currentAddress & 0xFF);
+										checksumPk2Go += (byte)(currentAddress & 0xFF);
+									}
+								}
                             }
 
 							uint memWord = Pk2.DeviceBuffers.ProgramMemory[wordsWritten++];
@@ -5152,10 +5191,8 @@ namespace PICkit2V2
 						if (!wholeChunkIsBlank || Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemAddrSetScript == 0 || skipBlankSectionsToolStripMenuItem.Checked == false || Pk2.FamilyIsMCP())     // JAKA - Upload data only if it's not completely blank
 						{
 							if (Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemAddrSetScript != 0 && skipBlankSectionsToolStripMenuItem.Checked == true && !Pk2.FamilyIsMCP())
-							//if (Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemAddrSetScript != 0 &&  !Pk2.FamilyIsMCP())
-							// && (Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemAddrBytes != 0))
 							{ // if prog mem address set script exists for this part
-								if (previousChunkWasBlank)
+								if (previousChunkWasBlank && !Pk2.FamilyIsdsPIC33AK())
 								{   // set PC if previous chunk was not written
 									if (auxFlashAddressWritten)
                                     {
@@ -5180,7 +5217,28 @@ namespace PICkit2V2
 								dataIndex = Pk2.DataDownload(downloadBuffer, dataIndex, downloadIndex);
 							}
 
-							Pk2.RunScript(KONST.PROGMEM_WR, scriptRunsToUseDownload);
+							// Pk2.RunScript(KONST.PROGMEM_WR, scriptRunsToUseDownload);
+
+							int scriptRunsThisChunk = scriptRunsToUseDownload;
+
+							if (Pk2.FamilyIsdsPIC33AK())
+                            {
+								// last chunk may be shorter; each run consumes (address + data) words
+								scriptRunsThisChunk = downloadIndex / ((wordsPerWrite + qWordWriteAddressWords) * bytesPerWord);
+							}
+							if (scriptRunsThisChunk > 0)    // never pass 0, the firmware treats it as 256
+                            {
+								Pk2.RunScript(KONST.PROGMEM_WR, scriptRunsThisChunk);
+							}
+
+							/*
+							if ((wordsWritten < endOfBuffer) || !Pk2.FamilyIsdsPIC33AK())
+									Pk2.RunScript(KONST.PROGMEM_WR, scriptRunsToUseDownload);
+							else
+							{
+								Pk2.RunScript(KONST.PROGMEM_WR, lastLoopScriptRuns);
+								Thread.Sleep(10);
+							}*/
 						}
 
 						if (Pk2.PartHasAuxFlash()
@@ -5197,7 +5255,10 @@ namespace PICkit2V2
 								displayStatusWindow.Text += "Aux... ";
 							}
 						}
-						if (((wordsWritten % 0x8000) == 0) && (Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemWrPrepScript != 0) && auxFlashAddressWritten == false)
+						if (((wordsWritten % 0x8000) == 0)
+							&& (Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemWrPrepScript != 0)
+							&& auxFlashAddressWritten == false
+							&& !Pk2.FamilyIsdsPIC33AK())
 						{ //PIC24 must update TBLPAG
 							Pk2.DownloadAddress3(0x10000 * (wordsWritten / 0x8000));
 							Pk2.RunScript(KONST.PROGMEM_WR_PREP, 1);
@@ -5642,8 +5703,16 @@ namespace PICkit2V2
 						}
 					}
 
-					checksumPk2Go += Pk2.WriteConfigOutsideProgMem((enableCodeProtectToolStripMenuItem.Enabled && enableCodeProtectToolStripMenuItem.Checked),
-												  (enableDataProtectStripMenuItem.Enabled && enableDataProtectStripMenuItem.Checked));
+					if (Pk2.FamilyIsdsPIC33AK())
+                    {
+						checksumPk2Go += Pk2.WriteConfigOutsideProgMemWithAddress((enableCodeProtectToolStripMenuItem.Enabled && enableCodeProtectToolStripMenuItem.Checked),
+										  (enableDataProtectStripMenuItem.Enabled && enableDataProtectStripMenuItem.Checked));
+					}
+					else
+                    {
+						checksumPk2Go += Pk2.WriteConfigOutsideProgMem((enableCodeProtectToolStripMenuItem.Enabled && enableCodeProtectToolStripMenuItem.Checked),
+										  (enableDataProtectStripMenuItem.Enabled && enableDataProtectStripMenuItem.Checked));
+					}
 
 					//Adjust for some PIC18F masked config bits that remain set.
 					// if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].BlankValue == 0xFFFF)
@@ -6157,6 +6226,8 @@ namespace PICkit2V2
 								displayStatusWindow.Text = "Program Memory is not blank starting at address\n";
 							}
 							int failingAddress = --wordsRead * Pk2.DevFile.Families[Pk2.GetActiveFamily()].AddressIncrement;
+							if (Pk2.FamilyIsdsPIC33AK())
+								failingAddress += (int)KONST.P33AK_PROGRAM_FLASH_START_ADDR;
 							if (Pk2.PartHasAuxFlash()
 								&& (wordsRead >= firstAuxFlashLocation))
 							{   // Verify fail is at Auxiliary Flash area
@@ -6194,7 +6265,8 @@ namespace PICkit2V2
 								&& (Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemAddrSetScript != 0)
 								&& (Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemAddrBytes != 0)
 								&& (Pk2.DevFile.Families[Pk2.GetActiveFamily()].BlankValue > 0xFFFF)
-								&& auxFlashAddressWritten == false)
+								&& auxFlashAddressWritten == false
+								&& !Pk2.FamilyIsdsPIC33AK())
 						{ //PIC24 must update TBLPAG
 							Pk2.DownloadAddress3(0x10000 * (wordsRead / 0x8000));
 							Pk2.RunScript(KONST.PROGMEM_ADDRSET, 1);
@@ -6400,7 +6472,7 @@ namespace PICkit2V2
 
 
 			// Blank Check Configuration --------------------------------------------------------------------
-			if (Pk2.FamilyIsdsPIC33AK())
+			if (Pk2.FamilyIsdsPIC33AK() && !stopOperation)
 			{
 				displayStatusWindow.Text += "Config... ";
 				this.Update();
@@ -6855,7 +6927,8 @@ namespace PICkit2V2
 					{
 						wholeChunkIsBlank = true;
 
-						for (int word = 0; word < wordsPerLoop; word++)
+						//for (int word = 0; word < wordsPerLoop; word++)
+						for (int word = 0; word < wordsPerLoop && (wordsRead + word) < Pk2.DeviceBuffers.ProgramMemory.Length; word++)
 						{
 							if (Pk2.DeviceBuffers.ProgramMemory[wordsRead + word] != Pk2.DevFile.Families[Pk2.GetActiveFamily()].BlankValue)
 							{
@@ -7016,6 +7089,8 @@ namespace PICkit2V2
 										}
 									}
 									int failingAddress = --wordsRead * Pk2.DevFile.Families[Pk2.GetActiveFamily()].AddressIncrement;
+									if (Pk2.FamilyIsdsPIC33AK())
+										failingAddress += (int)KONST.P33AK_PROGRAM_FLASH_START_ADDR;
 									if (Pk2.PartHasAuxFlash()
 										&& (wordsRead >= firstAuxFlashLocation))
                                     {	// Verify fail is at Auxiliary Flash area
@@ -7039,7 +7114,8 @@ namespace PICkit2V2
 									&& (Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemAddrSetScript != 0)
 									&& (Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemAddrBytes != 0)
 									&& (Pk2.DevFile.Families[Pk2.GetActiveFamily()].BlankValue > 0xFFFF)
-									&& auxFlashAddressWritten == false)
+									&& auxFlashAddressWritten == false
+									&& !Pk2.FamilyIsdsPIC33AK())
 								{ //PIC24 must update TBLPAG
 									Pk2.DownloadAddress3(0x10000 * (wordsRead / 0x8000));
 									Pk2.RunScript(KONST.PROGMEM_ADDRSET, 1);
@@ -7076,7 +7152,7 @@ namespace PICkit2V2
 
 
 						progressBar1.PerformStep();
-					} while (wordsRead < endOfBuffer && !stopOperation);
+					} while (wordsRead <= endOfBuffer && !stopOperation);
 					Pk2.RunScript(KONST.PROG_EXIT, 1);
 				}
 			}
@@ -11059,7 +11135,7 @@ namespace PICkit2V2
 				{
 					// Commented out section below is not good since updating progress bar causes the not found
 					// message from detectPICkit2() above to show.
-					displayStatusWindow.Text = "Searching PICkit devices...";
+					displayStatusWindow.Text = "Searching PICkit programmers...";
 					displayStatusWindow.BackColor = System.Drawing.SystemColors.Info;
 					ResetStatusBar(30);
 					for (int waitCnt = 0; waitCnt < 30; waitCnt++)

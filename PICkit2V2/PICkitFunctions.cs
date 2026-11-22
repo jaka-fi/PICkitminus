@@ -954,71 +954,6 @@ namespace PICkit2V2
 			RunScript(KONST.PROG_EXIT, 1);
 		}
 
-		public static bool VerifyConfigOutsideProgMemWithAddress()
-		{
-			RunScript(KONST.PROG_ENTRY, 1);
-			DownloadAddress3Raw((int)DevFile.PartsList[ActivePart].ConfigAddr);
-			RunScript(KONST.PROGMEM_ADDRSET, 1);
-
-			byte[] upload_buffer = new byte[KONST.UploadBufferSize];
-
-			int bytesPerWord = DevFile.Families[GetActiveFamily()].BytesPerLocation;
-			int scriptRunsToFillUpload = KONST.UploadBufferSize /
-				(DevFile.PartsList[ActivePart].ProgMemRdWords * bytesPerWord);
-			int wordsPerLoop = scriptRunsToFillUpload * DevFile.PartsList[ActivePart].ProgMemRdWords;
-			int wordsRead = 0;
-
-			int endOfBuffer = (int)DevFile.PartsList[ActivePart].ConfigWords;
-
-			uint[] verifyBuffer = new uint[endOfBuffer];	// We read the whole config memory to this array
-
-			do
-			{
-				RunScriptUploadNoLen(KONST.PROGMEM_RD, scriptRunsToFillUpload);
-
-				Array.Copy(Usb_read_array, 1, upload_buffer, 0, KONST.USB_REPORTLENGTH);
-				UploadDataNoLen();
-				Array.Copy(Usb_read_array, 1, upload_buffer, KONST.USB_REPORTLENGTH, KONST.USB_REPORTLENGTH);
-				int uploadIndex = 0;
-				for (int word = 0; word < wordsPerLoop; word++)
-				{
-					int bite = 0;
-					uint memWord = (uint)upload_buffer[uploadIndex + bite++];
-					if (bite < bytesPerWord)
-					{
-						memWord |= (uint)upload_buffer[uploadIndex + bite++] << 8;
-					}
-					if (bite < bytesPerWord)
-					{
-						memWord |= (uint)upload_buffer[uploadIndex + bite++] << 16;
-					}
-					if (bite < bytesPerWord)
-					{
-						memWord |= (uint)upload_buffer[uploadIndex + bite++] << 24;
-					}
-					uploadIndex += bite;
-
-					verifyBuffer[wordsRead++] = memWord;
-					if (wordsRead == DevFile.PartsList[ActivePart].ConfigWords)
-					{
-						break; // for cases where ProgramMemSize%WordsPerLoop != 0
-					}
-				}
-			} while (wordsRead < endOfBuffer && !FormPICkit2.stopOperation);
-
-			RunScript(KONST.PROG_EXIT, 1);
-
-			for (int word = 0; word < endOfBuffer; word++)
-			{
-				if (verifyBuffer[word] != DeviceBuffers.ConfigWords[word])
-				{
-					return false;
-				}
-			}
-
-			return true;
-		}
-
 		public static bool BlankCheckConfigOutsideProgMemWithAddress()
 		{
 			RunScript(KONST.PROG_ENTRY, 1);
@@ -1189,6 +1124,150 @@ namespace PICkit2V2
 			else
 				RunScript(KONST.CONFIG_WR, 1);
 			RunScript(KONST.PROG_EXIT, 1);
+			return checksumPk2Go;
+		}
+
+
+		public static uint WriteConfigOutsideProgMemWithAddress(bool codeProtect, bool dataProtect)
+		{
+			int configWords = DevFile.PartsList[ActivePart].ConfigWords;
+			int wordsPerWrite = DevFile.PartsList[ActivePart].ProgMemWrWords;
+			int bytesPerWord = DevFile.Families[GetActiveFamily()].BytesPerLocation;
+			int qWordWriteAddressWords = 0;
+			if (FamilyIsdsPIC33AK())
+				qWordWriteAddressWords = 1;
+			int scriptRunsToUseDownload = KONST.DownLoadBufferSize /
+				((wordsPerWrite + qWordWriteAddressWords) * bytesPerWord);
+			int wordsPerLoop = scriptRunsToUseDownload * wordsPerWrite;
+			int wordsWritten = 0;
+
+			uint checksumPk2Go = 0;
+			
+			int endOfBuffer = configWords;
+
+
+			//int writes = endOfBuffer / wordsPerLoop;
+			//int lastLoopScriptRuns = (endOfBuffer - (writes * wordsPerLoop)) / wordsPerWrite;
+			
+			RunScript(KONST.PROG_ENTRY, 1);
+			DownloadAddress3Raw((int)DevFile.PartsList[ActivePart].ConfigAddr);
+			RunScript(KONST.PROGMEM_WR_PREP, 1);
+
+
+			byte[] downloadBuffer = new byte[KONST.DownLoadBufferSize];
+			bool wholeChunkIsBlank = true;
+			bool previousChunkWasBlank = true;
+			uint memWord = 0;
+			do
+			{
+				int downloadIndex = 0;
+				wholeChunkIsBlank = true;
+				for (int word = 0; word < wordsPerLoop; word++)
+				{
+					if (wordsWritten == endOfBuffer)
+					{
+						break; // for cases where ProgramMemSize%WordsPerLoop != 0
+					}
+
+					if (FamilyIsdsPIC33AK())
+					{
+						if (word % wordsPerWrite == 0)
+						{
+							int currentAddress = wordsWritten * DevFile.Families[GetActiveFamily()].AddressIncrement + (int)DevFile.PartsList[ActivePart].ConfigAddr;
+							//displayStatusWindow.Text = string.Format("word= 0x{0:X8} wordswr= 0x{1:X8} currAdr= 0x{2:X8}", word, wordsWritten, currentAddress);
+							//Thread.Sleep(500);
+							downloadBuffer[downloadIndex++] = (byte)(currentAddress & 0xFF);
+							checksumPk2Go += (byte)(currentAddress & 0xFF);
+
+							for (int bite = 1; bite < bytesPerWord; bite++)
+							{
+								currentAddress >>= 8;
+								downloadBuffer[downloadIndex++] = (byte)(currentAddress & 0xFF);
+								checksumPk2Go += (byte)(currentAddress & 0xFF);
+							}
+						}
+					}
+
+					if (FamilyIsdsPIC33AK())
+                    {
+						if (wordsWritten >= 0x200 && wordsWritten < 0x400)
+							memWord = DeviceBuffers.ConfigWords[wordsWritten++ - 0x200];
+						else if (wordsWritten >= 0x600 && wordsWritten < 0x800)
+							memWord = DeviceBuffers.ConfigWords[wordsWritten++ - 0x200];
+						else
+							memWord = DeviceBuffers.ConfigWords[wordsWritten++];
+					}
+					else
+                    {
+						memWord = DeviceBuffers.ConfigWords[wordsWritten++];
+					}
+
+					if (memWord != DevFile.Families[GetActiveFamily()].BlankValue)
+					{
+						wholeChunkIsBlank = false;
+					}
+
+					if (wordsWritten == DevFile.PartsList[ActivePart].CPConfig - 1)
+					{
+						if (codeProtect)
+						{
+							memWord &= (uint)~DevFile.PartsList[ActivePart].CPMask;
+						}
+						if (dataProtect)
+						{
+							memWord &= (uint)~DevFile.PartsList[ActivePart].DPMask;
+						}
+					}
+
+					downloadBuffer[downloadIndex++] = (byte)(memWord & 0xFF);
+					checksumPk2Go += (byte)(memWord & 0xFF);
+
+					for (int bite = 1; bite < bytesPerWord; bite++)
+					{
+						memWord >>= 8;
+						downloadBuffer[downloadIndex++] = (byte)(memWord & 0xFF);
+						checksumPk2Go += (byte)(memWord & 0xFF);
+					}
+				}
+				// download data
+				// Currently the skipBlankSectionsToolStripMenuItem can't be checked in PICkitFunctions.cs. Maybe fix in future?
+				//if (!wholeChunkIsBlank || skipBlankSectionsToolStripMenuItem.Checked == false)     // JAKA - Upload data only if it's not completely blank
+				if (true)     // JAKA - Upload data only if it's not completely blank
+				{
+						/*
+						//if (skipBlankSectionsToolStripMenuItem.Checked == true)
+						if (true)
+						{
+								if (previousChunkWasBlank)
+							{   // set PC if previous chunk was not written
+								DownloadAddress3Raw((wordsWritten - wordsPerLoop) * DevFile.Families[GetActiveFamily()].AddressIncrement);
+
+								//if (DevFile.Families[GetActiveFamily()].BlankValue == 0xFFFFFF)
+									RunScript(KONST.PROGMEM_WR_PREP, 1);    // PIC24 (maybe others?) need to use WR_PREP when writing, and ADDRSET when reading 
+								//else
+								//	RunScript(KONST.PROGMEM_ADDRSET, 1);    // Many PICs can use ADDRSET also when writing.
+							}
+						}
+						*/
+					int dataIndex = DataClrAndDownload(downloadBuffer, 0);
+					while (dataIndex < downloadIndex)
+					{
+						dataIndex = DataDownload(downloadBuffer, dataIndex, downloadIndex);
+					}
+					//if (wordsWritten < (writes * wordsPerLoop))
+					//	RunScript(KONST.PROGMEM_WR, scriptRunsToUseDownload);
+					//else
+					//	RunScript(KONST.PROGMEM_WR, lastLoopScriptRuns);
+					int runs = downloadIndex / ((wordsPerWrite + qWordWriteAddressWords) * bytesPerWord);
+					if (runs > 0) // 0 would mean 256 runs
+						RunScript(KONST.PROGMEM_WR, runs);
+				}
+
+				previousChunkWasBlank = wholeChunkIsBlank;
+				//progressBar1.PerformStep();
+			} while (wordsWritten < endOfBuffer);
+			RunScript(KONST.PROG_EXIT, 1);
+
 			return checksumPk2Go;
 		}
 
