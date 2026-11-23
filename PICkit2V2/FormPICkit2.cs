@@ -770,6 +770,7 @@ using Pk3h = PICkit2V2.PK3Helpers;
 //
 // version 3.28.07 - 22 Nov 2026 JAKA
 // Feature: PIC32AK / dsPIC33AK write support.
+// Change:  Move MSB1st checkings to separate function
 
 
 namespace PICkit2V2
@@ -3839,6 +3840,8 @@ namespace PICkit2V2
 				return;
 			}
 
+			bool deviceIsMSB1st = Pk2.FamilyIsMSB1st();
+
 			displayStatusWindow.Text = "Reading device:\n";
 			this.Update();
 			//updateGUI(KONST.UpdateMemoryDisplays, KONST.DontEnableMclrCheckBox);    // added 20.1.2025 to clear previous status window color
@@ -3970,14 +3973,12 @@ namespace PICkit2V2
 								memWord |= (uint)upload_buffer[uploadIndex + bite++] << 24;
 							}
 							uploadIndex += bite;
-							//$$$Bequest333 and JAKA
-							if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-								Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+							
+							if (deviceIsMSB1st)
 							{
 								memWord = reverse16Bits(memWord);
 							}
-							//$$$
-
+							
 							// shift if necessary
 							if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].ProgMemShift > 0)
 							{
@@ -4097,13 +4098,12 @@ namespace PICkit2V2
 						memWord |= (uint)upload_buffer[bufferIndex + bite++] << 24;
 					}
 					bufferIndex += bite;
-					//$$$Bequest333 and JAKA
-					if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-						Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+					
+					if (deviceIsMSB1st)
 					{
 						memWord = reverse16Bits(memWord);
 					}
-					//$$$
+					
 					// shift if necessary
 					if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].ProgMemShift > 0)
 					{
@@ -4259,13 +4259,12 @@ namespace PICkit2V2
 						memWord |= (uint)upload_buffer[uploadIndex + bite++] << 8;
 					}
 					uploadIndex += bite;
-					//$$$Bequest333 and JAKA
-					if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-						Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+					
+					if (Pk2.FamilyIsMSB1st())
 					{
 						memWord = reverse16Bits(memWord);
 					}
-					//$$$
+					
 					// shift if necessary
 					if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].ProgMemShift > 0)
 					{
@@ -4792,6 +4791,8 @@ namespace PICkit2V2
 				return true;
 			}
 
+			bool deviceIsMSB1st = Pk2.FamilyIsMSB1st();
+
 			Pk2.SetMCLRTemp(true);     // assert /MCLR to prevent code execution before programming mode entered.
 			if (!Pk2.LearnMode)
 				Pk2.HoldMCLR(true);			// Keep /MCLR asserted during rest of programming operations
@@ -5088,10 +5089,6 @@ namespace PICkit2V2
 					// Round the count up to whole quadwords only (not whole download chunks).
 					endOfBuffer = ((endOfBuffer + 1 + wordsPerWrite - 1) / wordsPerWrite) * wordsPerWrite;
 				}
-				/*if (Pk2.FamilyIsdsPIC33AK())
-					writes = (endOfBuffer) / wordsPerLoop;
-				int lastLoopScriptRuns = ((endOfBuffer) - (writes * wordsPerLoop)) / wordsPerWrite;*/
-
 				// dsPIC33AK debug:
 				/*displayStatusWindow.Text = string.Format("eOB= {0} scRns= {1} lastScRn = {2}", endOfBuffer, scriptRunsToUseDownload, lastLoopScriptRuns);
 				displayStatusWindow.Text += string.Format("\nwrites= {0} wdPerLp= {1} wdPerWr = {2}", writes, wordsPerLoop, wordsPerWrite);
@@ -5170,13 +5167,12 @@ namespace PICkit2V2
 							{
 								memWord = memWord << 1;
 							}
-							//$$$Bequest333 and JAKA
-							if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-								Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+							
+							if (deviceIsMSB1st)
 							{
 								memWord = reverse16Bits(memWord);
 							}
-							//$$$
+							
 							downloadBuffer[downloadIndex++] = (byte)(memWord & 0xFF);
 							checksumPk2Go += (byte)(memWord & 0xFF);
 
@@ -5369,9 +5365,8 @@ namespace PICkit2V2
 						{
 							eeWord = eeWord << 1;
 						}
-						//$$$Bequest333 and JAKA
-						if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-							Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+						
+						if (deviceIsMSB1st)
 						{
 							eeWord = reverse16Bits(eeWord);
 						}
@@ -5472,13 +5467,12 @@ namespace PICkit2V2
 							memWord |= (uint)upload_buffer[bufferIndex + bite++] << 24;
 						}
 						bufferIndex += bite;
-						//$$$Bequest333 and JAKA
-						if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-							Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+						
+						if (deviceIsMSB1st)
 						{
 							memWord = reverse16Bits(memWord);
 						}
-						//$$$
+						
 						// shift if necessary
 						if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].ProgMemShift > 0)
 						{
@@ -5518,13 +5512,12 @@ namespace PICkit2V2
 					{
 						memWord = memWord << 1;
 					}
-					//$$$Bequest333 and JAKA
-					if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-						Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+					
+					if (deviceIsMSB1st)
 					{
 						memWord = reverse16Bits(memWord);
 					}
-					//$$$
+					
 					downloadBuffer[downloadIndex++] = (byte)(memWord & 0xFF);
 					checksumPk2Go += (byte)(memWord & 0xFF);
 
@@ -5688,7 +5681,7 @@ namespace PICkit2V2
 
 					if ((Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F") ||
 						(Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F_K_") ||
-						(Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F_K90_K80_K22"))
+						(Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F_K80"))
 					{
 						if (Pk2.DevFile.PartsList[Pk2.ActivePart].ConfigWords > 5)
 						{ // don't blow up if part doesn't have enough config words
@@ -5844,13 +5837,8 @@ namespace PICkit2V2
 				Pk2.RunScript(KONST.PROGMEM_WR_PREP, 1);
 			}
 
-			//int lastBlock = Pk2.DeviceBuffers.ProgramMemory.Length -
-			//				Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemWrWords;
-
-			// Calculate scriptRunsToWrCfgs to works with parts which can't write all configs with a single write
+			// Calculate scriptRunsToWrCfgs to work with parts which can't write all configs with a single write
 			// E.g. PIC24EP, dsPIC33EP
-			//int scriptRunsToWrCfgs = Pk2.DevFile.PartsList[Pk2.ActivePart].ConfigWords
-			//			 / Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemWrWords + 1;
 			int wordsPerWrite = Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemWrWords;
 			int configLocation = (int)Pk2.DevFile.PartsList[Pk2.ActivePart].ConfigAddr /
 					Pk2.DevFile.Families[Pk2.GetActiveFamily()].ProgMemHexBytes;
@@ -5867,7 +5855,6 @@ namespace PICkit2V2
 				(wordsPerWrite * bytesPerWord);
 			int wordsPerLoop = scriptRunsToUseDownload * wordsPerWrite;
 			int wordsWritten = 0;
-			// int wordsToWrite = Pk2.DeviceBuffers.ProgramMemory.Length - configLocation;
 			int wordsToWrite = wordsPerWrite * scriptRunsToWrCfgs;
 
 			if (Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemWrPrepScript != 0)
@@ -5876,17 +5863,12 @@ namespace PICkit2V2
 				Pk2.RunScript(KONST.PROGMEM_WR_PREP, 1);
 			}
 			byte[] downloadBuffer = new byte[KONST.DownLoadBufferSize];
-			//byte[] downloadBuffer = new byte[1024];
-			//displayStatusWindow.Text = string.Format("configLoc={0} lastBlock={1} pMemLen={2}\n", configLocation, lastBlock, Pk2.DeviceBuffers.ProgramMemory.Length);
-			//wordsToWrite = 24;
+			
 			do
 			{
 				int downloadIndex = 0;
-				//for (int word = 0; word < Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemWrWords; word++)
-				//for (int word = 0; word < (Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemWrWords * scriptRunsToWrCfgs); word++)
-
-				//for (int word = 0; (word < wordsToWrite) && (word < wordsPerLoop); word++)
 				int word = 0;
+
 				for (word = 0; word < wordsPerLoop; word++)
 				{
 					if (wordsWritten == wordsToWrite)
@@ -5899,13 +5881,11 @@ namespace PICkit2V2
 					{
 						memWord = memWord << 1;
 					}
-					//$$$Bequest333 and JAKA
-					if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-						Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+					if (Pk2.FamilyIsMSB1st())
 					{
 						memWord = reverse16Bits(memWord);
 					}
-					//$$$
+					
 					downloadBuffer[downloadIndex++] = (byte)(memWord & 0xFF);
 					for (int bite = 1; bite < Pk2.DevFile.Families[Pk2.GetActiveFamily()].BytesPerLocation; bite++)
 					{
@@ -5921,8 +5901,6 @@ namespace PICkit2V2
 				{
 					dataIndex = Pk2.DataDownload(downloadBuffer, dataIndex, downloadIndex);
 				}
-				//Pk2.RunScript(KONST.PROGMEM_WR, 1);
-				//Pk2.RunScript(KONST.PROGMEM_WR, scriptRunsToWrCfgs);
 				Pk2.RunScript(KONST.PROGMEM_WR, (word / wordsPerWrite));
 				//displayStatusWindow.Text = string.Format("configLoc={0} lastBlock={1} pMemLen={2}\n", configLocation, lastBlock, Pk2.DeviceBuffers.ProgramMemory.Length);
 				//displayStatusWindow.Text += string.Format("Word={0} wordsTowrite={1} wordsperloop={2}\n", word, wordsToWrite, wordsPerLoop);
@@ -5958,8 +5936,6 @@ namespace PICkit2V2
 
 		private void blankCheck(object sender, EventArgs e)
 		{
-			//blankCheckDevice();
-			//FlushMouseMessages();
 			if (buttonBlankCheck.Text == "Blank Check")
 			{
 				if (Pk2.FamilyIsKeeloq() || Pk2.FamilyIsMCP())
@@ -6032,6 +6008,8 @@ namespace PICkit2V2
 				Pk2.DevFile.Families[Pk2.GetActiveFamily()].UserIDBytes,
 				Pk2.DevFile.PartsList[Pk2.ActivePart].ConfigBlank,
 				Pk2.DevFile.PartsList[Pk2.ActivePart].ConfigMasks[KONST.OSCCAL_MASK]);
+
+			bool deviceIsMSB1st = Pk2.FamilyIsMSB1st();
 
 			// handle situation where configs are in program memory.
 			int configLocation = (int)Pk2.DevFile.PartsList[Pk2.ActivePart].ConfigAddr /
@@ -6194,13 +6172,12 @@ namespace PICkit2V2
 							memWord |= (uint)upload_buffer[uploadIndex + bite++] << 24;
 						}
 						uploadIndex += bite;
-						//$$$Bequest333 and JAKA
-						if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-							Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+						
+						if (deviceIsMSB1st)
 						{
 							memWord = reverse16Bits(memWord);
 						}
-						//$$$
+						
 						// shift if necessary
 						if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].ProgMemShift > 0)
 						{
@@ -6326,13 +6303,12 @@ namespace PICkit2V2
 							memWord |= (uint)upload_buffer[uploadIndex + bite++] << 8;
 						}
 						uploadIndex += bite;
-						//$$$Bequest333 and JAKA
-						if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-							Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+						
+						if (deviceIsMSB1st)
 						{
 							memWord = reverse16Bits(memWord);
 						}
-						//$$$
+						
 						// shift if necessary
 						if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].ProgMemShift > 0)
 						{
@@ -6397,7 +6373,6 @@ namespace PICkit2V2
 				}
 				do
 				{
-					// if (bufferIndex >= 64)      // Should KONST.USB_REPORTLENGTH be used here(?)
 					if (bufferIndex >= (32 * bytesPerWord))
 					{
 						Pk2.RunScriptUploadNoLen(KONST.USERID_RD, 1);
@@ -6424,13 +6399,11 @@ namespace PICkit2V2
 						memWord |= (uint)upload_buffer[bufferIndex + bite++] << 24;
 					}
 					bufferIndex += bite;
-					//$$$Bequest333 and JAKA
-					if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-						Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+					if (deviceIsMSB1st)
 					{
 						memWord = reverse16Bits(memWord);
 					}
-					//$$$
+					
 					// shift if necessary
 					if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].ProgMemShift > 0)
 					{
@@ -6501,16 +6474,15 @@ namespace PICkit2V2
 				{
 					uint config = (uint)Pk2.Usb_read_array[bufferIndex++];
 					config |= (uint)Pk2.Usb_read_array[bufferIndex++] << 8;
-					//$$$Bequest333 and JAKA
-					if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-						Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+					
+					if (deviceIsMSB1st)
 					{
 						config = reverse16Bits(config);
 						if (Pk2.DevFile.PartsList[Pk2.ActivePart].IgnoreBytes == 0x000C
 							|| (Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemPanelBufs & 0x02) == 0x02)    // Q40,Q41,Q43,Q71,Q83,Q84 configuration is read/written byte at a time
 							config = swap2Bytes(config);
 					}
-					//$$$
+					
 					if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].ProgMemShift > 0)
 					{
 						config = (config >> 1) & Pk2.DevFile.Families[Pk2.GetActiveFamily()].BlankValue;
@@ -6802,6 +6774,8 @@ namespace PICkit2V2
 
 			}
 
+			bool deviceIsMSB1st = Pk2.FamilyIsMSB1st();
+
 			displayStatusWindow.Text = "Verifying Device:\n";
 			//displayStatusWindow.Update();
 			this.Update();
@@ -7032,13 +7006,12 @@ namespace PICkit2V2
 									memWord |= (uint)upload_buffer[uploadIndex + bite++] << 24;
 								}
 								uploadIndex += bite;
-								//$$$Bequest333 and JAKA
-								if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-									Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+								
+								if (deviceIsMSB1st)
 								{
 									memWord = reverse16Bits(memWord);
 								}
-								//$$$
+								
 								// shift if necessary
 								if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].ProgMemShift > 0)
 								{
@@ -7211,13 +7184,12 @@ namespace PICkit2V2
 							memWord |= (uint)upload_buffer[uploadIndex + bite++] << 8;
 						}
 						uploadIndex += bite;
-						//$$$Bequest333 and JAKA
-						if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-							Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+						
+						if (deviceIsMSB1st)
 						{
 							memWord = reverse16Bits(memWord);
 						}
-						//$$$
+						
 						// shift if necessary
 						if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].ProgMemShift > 0)
 						{
@@ -7319,13 +7291,12 @@ namespace PICkit2V2
 						memWord |= (uint)upload_buffer[bufferIndex + bite++] << 24;
 					}
 					bufferIndex += bite;
-					//$$$Bequest333 and JAKA
-					if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-						Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+					
+					if (deviceIsMSB1st)
 					{
 						memWord = reverse16Bits(memWord);
 					}
-					//$$$
+					
 					// shift if necessary
 					if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].ProgMemShift > 0)
 					{
@@ -7519,16 +7490,15 @@ namespace PICkit2V2
 				{
 					uint config = (uint)Pk2.Usb_read_array[bufferIndex++];
 					config |= (uint)Pk2.Usb_read_array[bufferIndex++] << 8;
-					//$$$Bequest333 and JAKA
-					if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-						Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+					
+					if (Pk2.FamilyIsMSB1st())
 					{
 						config = reverse16Bits(config);
 						if (Pk2.DevFile.PartsList[Pk2.ActivePart].IgnoreBytes == 0x000C
 							|| (Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemPanelBufs & 0x02) == 0x02)    // Q40,Q41,Q43,Q71,Q83,Q84 configuration is read/written byte at a time
 							config = swap2Bytes(config);
 					}
-					//$$$
+					
 					if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].ProgMemShift > 0)
 					{
 						config = (config >> 1) & Pk2.DevFile.Families[Pk2.GetActiveFamily()].BlankValue;
@@ -11339,25 +11309,15 @@ namespace PICkit2V2
 
 		private void labelConfig_Click(object sender, EventArgs e)
 		{
-			if (Pk2.DevFile.PartsList[Pk2.ActivePart].ConfigWords > 9)
-			{
+			if (Pk2.DevFile.PartsList[Pk2.ActivePart].ConfigWords > 100)
+			{	// Currently only dsPIC33AK / PIC32AK devices open this simpler window for
+				// displaying config words.
 				if (!DialogConfigMem.ConfigMemOpen)
 				{
 					dialogConfigMemory = new DialogConfigMem();
-					if (Pk2.PartHasCustomerOTP())
-					{
-						dialogConfigMemory.Text = "Customer OTP memory";
-					}
-					else
-					{
-						dialogConfigMemory.Text = "Jakan config";
-					}
+					dialogConfigMemory.Text = "Config memory";
 					dialogConfigMemory.Show();
-				
 				}
-
-
-
 			}
 			else
 			{

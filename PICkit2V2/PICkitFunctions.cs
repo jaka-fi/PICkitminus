@@ -516,17 +516,17 @@ namespace PICkit2V2
 
 		public static bool FamilyIsKeeloq()
 		{
-			return (DevFile.Families[GetActiveFamily()].FamilyName == "Others/KEELOQ® HCS");
+			return (DevFile.Families[GetActiveFamily()].FamilyName == "Misc/KEELOQ HCS");
 		}
 
 		public static bool FamilyIsMCP()
 		{
 			int maxLength = DevFile.Families[GetActiveFamily()].FamilyName.Length;
-			if (maxLength > 10)
+			if (maxLength > 8)
 			{
-				maxLength = 10;
+				maxLength = 8;
 			}
-			return (DevFile.Families[GetActiveFamily()].FamilyName.Substring(0, maxLength) == "Others/MCP");
+			return (DevFile.Families[GetActiveFamily()].FamilyName.Substring(0, maxLength) == "Misc/MCP");
 		}
 
 		//public static bool PartSupportsBlankSkipping()
@@ -580,6 +580,16 @@ namespace PICkit2V2
 				return 0;
 		}
 
+		public static bool FamilyIsMSB1st()
+        {
+			//$$$Bequest333 and JAKA
+			if (DevFile.Families[GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st"
+				|| DevFile.Families[GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+				return true;
+			else
+				return false;
+		}
+
 		public static bool FamilyIsPIC32()
 		{
 			int maxLength = DevFile.Families[GetActiveFamily()].FamilyName.Length;
@@ -602,21 +612,21 @@ namespace PICkit2V2
 		public static bool FamilyIsdsPIC30()
 		{
 			int maxLength = DevFile.Families[GetActiveFamily()].FamilyName.Length;
-			if (maxLength > 14)
+			if (maxLength > 19)
 			{
-				maxLength = 14;
+				maxLength = 19;
 			}
-			return (DevFile.Families[GetActiveFamily()].FamilyName.Substring(0, maxLength) == "Others/dsPIC30");
+			return (DevFile.Families[GetActiveFamily()].FamilyName.Substring(0, maxLength) == "PIC24 dsPIC/dsPIC30");
 		}
 
 		public static bool FamilyIsdsPIC30SMPS()
 		{
 			int maxLength = DevFile.Families[GetActiveFamily()].FamilyName.Length;
-			if (maxLength > 16)
+			if (maxLength > 21)
 			{
-				maxLength = 16;
+				maxLength = 21;
 			}
-			return (DevFile.Families[GetActiveFamily()].FamilyName.Substring(0, maxLength) == "Others/dsPIC30 S");
+			return (DevFile.Families[GetActiveFamily()].FamilyName.Substring(0, maxLength) == "PIC24 dsPIC/dsPIC30 S");
 		}
 
 		public static bool FamilyIsPIC18J()
@@ -876,9 +886,7 @@ namespace PICkit2V2
 			{
 				uint config = (uint)Usb_read_array[bufferIndex++];
 				config |= (uint)Usb_read_array[bufferIndex++] << 8;
-				//$$$Bequest333 and JAKA
-				if (DevFile.Families[GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-					DevFile.Families[GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+				if (FamilyIsMSB1st())
 				{
 					config = reverse16Bits(config);
 					if (DevFile.PartsList[ActivePart].IgnoreBytes == 0x000C
@@ -1028,13 +1036,13 @@ namespace PICkit2V2
 			int configWords = DevFile.PartsList[ActivePart].ConfigWords;
 			uint config = (uint)Usb_read_array[2];
 			config |= (uint)Usb_read_array[3] << 8;
-			//$$$Bequest333 and JAKA
-			if (DevFile.Families[GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-				DevFile.Families[GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+			
+			// Below is probably not needed since no MSB1st devices contain Bandgap
+			/*if (FamilyIsMSB1st())
 			{
 				config = reverse16Bits(config);
-			}
-			//$$$
+			}*/
+			
 			if (DevFile.Families[GetActiveFamily()].ProgMemShift > 0)
 			{
 				config = (config >> 1) & DevFile.Families[GetActiveFamily()].BlankValue;
@@ -1100,9 +1108,7 @@ namespace PICkit2V2
 				}
 				// END JAKA
 
-				//$$$Bequest333 and JAKA
-				if (DevFile.Families[GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-					DevFile.Families[GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+				if (FamilyIsMSB1st())
 				{
 					configWord = reverse16Bits(configWord);
 					if (DevFile.PartsList[ActivePart].IgnoreBytes == 0x000C
@@ -1111,7 +1117,7 @@ namespace PICkit2V2
 					if (((DevFile.PartsList[ActivePart].ProgMemPanelBufs & 0x04) == 0x04) && (i == configWords-1))
 						configWord &= 0x00ff;						// Some compilers put 0xff to non-existing config byte. Mask it out! Even better would be not to write it to pickit buffer at all
 				}
-				//$$$
+				
 				configBuffer[j++] = (byte)(configWord & 0xFF);
 				configBuffer[j++] = (byte)((configWord >> 8) & 0xFF);
 				checksumPk2Go += (byte)(configWord & 0xFF);
@@ -1313,13 +1319,13 @@ namespace PICkit2V2
 							if (RunScript(KONST.PROG_EXIT, 1))
 							{
 								DeviceBuffers.OSCCAL = (uint)(Usb_read_array[2] + (Usb_read_array[3] * 256));
-								//$$$Bequest333 and JAKA
-								if (DevFile.Families[GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-									DevFile.Families[GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+								
+								// Below probably not needed since no MSB1st devices contain OSCCAL
+								/*if (FamilyIsMSB1st())
 								{
 									DeviceBuffers.OSCCAL = reverse16Bits(DeviceBuffers.OSCCAL);
-								}
-								//$$$
+								}*/
+								
 								if (DevFile.Families[GetActiveFamily()].ProgMemShift > 0)
 								{
 									DeviceBuffers.OSCCAL >>= 1;
@@ -1345,13 +1351,12 @@ namespace PICkit2V2
 				{
 					calWord <<= 1;
 				}
-				//$$$Bequest333 and JAKA
-				if (DevFile.Families[GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-					DevFile.Families[GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+				// Below probably not needed since no MSB1st devices contain OSCCAL
+				/*if (FamilyIsMSB1st())
 				{
 					calWord = reverse16Bits(calWord);
-				}
-				//$$$
+				}*/
+				
 				byte[] addressData = new byte[5];
 				addressData[0] = (byte)(calAddress & 0xFF);
 				addressData[1] = (byte)((calAddress >> 8) & 0xFF);
@@ -2470,8 +2475,7 @@ namespace PICkit2V2
 				address += (int)KONST.P33AK_PROGRAM_FLASH_START_ADDR;
 			}
 
-			if (DevFile.Families[GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-				DevFile.Families[GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+			if (FamilyIsMSB1st())
 			{
 				address <<= 1;  // add stop bit
 				commandArray[3] = (byte)reverse8Bits((uint)(0xFF & (address >> 16)));
@@ -2495,8 +2499,7 @@ namespace PICkit2V2
 			commandArray[2] = 3;
 
 
-			if (DevFile.Families[GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-				DevFile.Families[GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+			if (FamilyIsMSB1st())
 			{
 				address <<= 1;  // add stop bit
 				commandArray[3] = (byte)reverse8Bits((uint)(0xFF & (address >> 16)));
@@ -2883,13 +2886,13 @@ namespace PICkit2V2
 			{
 				uint config = (uint)Usb_read_array[bufferIndex++];
 				config |= (uint)Usb_read_array[bufferIndex++] << 8;
-				//$$$Bequest333 and JAKA
-				if (DevFile.Families[GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-					DevFile.Families[GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+				
+				// Below probably not needed since debugging not supported in this software
+				if (FamilyIsMSB1st())
 				{
 					config = reverse16Bits(config);
 				}
-				//$$$
+				
 				if (DevFile.Families[GetActiveFamily()].ProgMemShift > 0)
 				{
 					config = (config >> 1) & DevFile.Families[GetActiveFamily()].BlankValue;
@@ -2921,13 +2924,13 @@ namespace PICkit2V2
 				{
 					configWord = configWord << 1;
 				}
-				//$$$Bequest333 and JAKA
-				if (DevFile.Families[GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-					DevFile.Families[GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+				
+				// Below probably not needed since debugging is not supported on this software
+				if (FamilyIsMSB1st())
 				{
 					configWord = reverse16Bits(configWord);
 				}
-				//$$$
+				
 				configBuffer[j++] = (byte)(configWord & 0xFF);
 				configBuffer[j++] = (byte)((configWord >> 8) & 0xFF);
 			}

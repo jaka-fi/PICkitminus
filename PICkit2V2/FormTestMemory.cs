@@ -71,13 +71,11 @@ namespace PICkit2V2
                         memWord |= (uint)upload_buffer[uploadIndex + bite++] << 24;
                     }
                     uploadIndex += bite;
-                    //$$$Bequest333 and JAKA
-                    if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "Midrange/1.8V Min MSB1st" ||
-                        Pk2.DevFile.Families[Pk2.GetActiveFamily()].FamilyName == "PIC18/PIC18F MSB1st")
+                    if (Pk2.FamilyIsMSB1st())
                     {
                         memWord = reverse16Bits(memWord);
                     }
-                    //$$$
+                    
                     // shift if necessary
                     if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].ProgMemShift > 0)
                     {
