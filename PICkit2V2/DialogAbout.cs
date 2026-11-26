@@ -18,10 +18,10 @@ namespace PICkit2V2
             displayDevFileVer.Text = PICkitFunctions.DeviceFileVersion;
             displayPk2FWVer.Text = PICkitFunctions.FirmwareVersion;
             textBox1.Select(0,0);
-			if (!PICkitFunctions.isPK3)
+			/*if (!PICkitFunctions.isPK3)
 			{
 				label2.Text = "2-";
-			}
+			}*/
         }
 
         private void ClickOK(object sender, EventArgs e)

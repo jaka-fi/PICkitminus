@@ -1861,41 +1861,11 @@ namespace PICkit2V2
 
 			// If we use this check and keep the old handles, we'll read whatever packets
 			// were read by somebody else looking for pk2 units, messing up communications.
-			//if (pk2ID != lastPk2number)
-			//{ // new unit selected
 			lastPk2number = pk2ID;
 			// update handles
 			usbReadHandle = usbRdTemp;
 			usbWriteHandle = usbWrTemp;
-			//}
-			/*
-			// Test that PICkit is not stuck
-			if (result)
-			{
-				// return KONST.PICkit2USB.writeError;
-				try
-				{
-					Thread tt = new System.Threading.Thread(tryWriteUSB);
-					tt.Start();
-					//Thread.Sleep(2000);
-					//tt.Abort();
-					//return KONST.PICkit2USB.writeError;
-					//Thread.Sleep(10);
-					if (!tt.Join(100))
-					{
-						// return KONST.PICkit2USB.writeError; 
-						tt.Abort();
-						//throw new Exception("More than 30 secs.");
-						return KONST.PICkit2USB.writeError;
-					}
-				}
-                catch
-                {
-					return KONST.PICkit2USB.writeError;
-				}
-			}
-			*/
-
+			
 			if (result && !readFW)
 				return KONST.PICkit2USB.found;
 

@@ -39,7 +39,7 @@ namespace PICkit2V2
             //int rows = 8 / cols;
             dataGridViewConfigMem.RowCount = rows;
             int row = 0;
-            int col = 0;
+            //int col = 0;
             int configBase = (int)Pk2.DevFile.PartsList[Pk2.ActivePart].ConfigAddr;
             int configIncrement = (int)Pk2.DevFile.Families[Pk2.GetActiveFamily()].AddressIncrement;
             

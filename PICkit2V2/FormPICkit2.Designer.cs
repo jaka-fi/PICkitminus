@@ -29,12 +29,12 @@ namespace PICkit2V2
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormPICkit2));
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle10 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle11 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormPICkit2));
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle12 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.importFileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -102,7 +102,7 @@ namespace PICkit2V2
             this.toolStripMenuItem9 = new System.Windows.Forms.ToolStripSeparator();
             this.mainWindowAlwaysInFrontToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.helpToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.pICkitminusReadMeToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.pKMReadMeToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.usersGuidePk3ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.readMePk3ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.usersGuidePk2ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -783,7 +783,7 @@ namespace PICkit2V2
             // helpToolStripMenuItem
             // 
             this.helpToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.pICkitminusReadMeToolStripMenuItem,
+            this.pKMReadMeToolStripMenuItem,
             this.usersGuidePk3ToolStripMenuItem,
             this.readMePk3ToolStripMenuItem,
             this.usersGuidePk2ToolStripMenuItem,
@@ -799,12 +799,12 @@ namespace PICkit2V2
             this.helpToolStripMenuItem.Size = new System.Drawing.Size(44, 20);
             this.helpToolStripMenuItem.Text = "&Help";
             // 
-            // pICkitminusReadMeToolStripMenuItem
+            // pKMReadMeToolStripMenuItem
             // 
-            this.pICkitminusReadMeToolStripMenuItem.Name = "pICkitminusReadMeToolStripMenuItem";
-            this.pICkitminusReadMeToolStripMenuItem.Size = new System.Drawing.Size(316, 22);
-            this.pICkitminusReadMeToolStripMenuItem.Text = "PICkitminus ReadMe";
-            this.pICkitminusReadMeToolStripMenuItem.Click += new System.EventHandler(this.launchPkmReadMe);
+            this.pKMReadMeToolStripMenuItem.Name = "pKMReadMeToolStripMenuItem";
+            this.pKMReadMeToolStripMenuItem.Size = new System.Drawing.Size(316, 22);
+            this.pKMReadMeToolStripMenuItem.Text = "PKM ReadMe";
+            this.pKMReadMeToolStripMenuItem.Click += new System.EventHandler(this.launchPkmReadMe);
             // 
             // usersGuidePk3ToolStripMenuItem
             // 
@@ -866,7 +866,7 @@ namespace PICkit2V2
             // 
             this.webPk2ToolStripMenuItem.Name = "webPk2ToolStripMenuItem";
             this.webPk2ToolStripMenuItem.Size = new System.Drawing.Size(316, 22);
-            this.webPk2ToolStripMenuItem.Text = "PICkitminus on the &Web";
+            this.webPk2ToolStripMenuItem.Text = "PKM on the &Web";
             this.webPk2ToolStripMenuItem.Click += new System.EventHandler(this.pickit2OnTheWeb);
             // 
             // toolStripMenuItem3
@@ -1144,24 +1144,24 @@ namespace PICkit2V2
             this.dataGridConfigWords.BackgroundColor = System.Drawing.SystemColors.ControlDark;
             this.dataGridConfigWords.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dataGridConfigWords.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
-            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle1.BackColor = System.Drawing.SystemColors.Control;
-            dataGridViewCellStyle1.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle1.ForeColor = System.Drawing.SystemColors.WindowText;
-            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dataGridConfigWords.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle5.BackColor = System.Drawing.SystemColors.Control;
+            dataGridViewCellStyle5.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle5.ForeColor = System.Drawing.SystemColors.WindowText;
+            dataGridViewCellStyle5.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle5.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dataGridConfigWords.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle5;
             this.dataGridConfigWords.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dataGridConfigWords.ColumnHeadersVisible = false;
-            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = System.Drawing.SystemColors.Window;
-            dataGridViewCellStyle2.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle2.ForeColor = System.Drawing.SystemColors.ControlText;
-            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dataGridConfigWords.DefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle10.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle10.BackColor = System.Drawing.SystemColors.Window;
+            dataGridViewCellStyle10.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle10.ForeColor = System.Drawing.SystemColors.ControlText;
+            dataGridViewCellStyle10.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle10.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle10.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dataGridConfigWords.DefaultCellStyle = dataGridViewCellStyle10;
             this.dataGridConfigWords.Enabled = false;
             this.dataGridConfigWords.GridColor = System.Drawing.SystemColors.Control;
             this.dataGridConfigWords.Location = new System.Drawing.Point(320, 24);
@@ -1169,14 +1169,14 @@ namespace PICkit2V2
             this.dataGridConfigWords.MultiSelect = false;
             this.dataGridConfigWords.Name = "dataGridConfigWords";
             this.dataGridConfigWords.ReadOnly = true;
-            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle3.BackColor = System.Drawing.SystemColors.Control;
-            dataGridViewCellStyle3.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle3.ForeColor = System.Drawing.SystemColors.WindowText;
-            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dataGridConfigWords.RowHeadersDefaultCellStyle = dataGridViewCellStyle3;
+            dataGridViewCellStyle11.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle11.BackColor = System.Drawing.SystemColors.Control;
+            dataGridViewCellStyle11.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle11.ForeColor = System.Drawing.SystemColors.WindowText;
+            dataGridViewCellStyle11.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle11.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle11.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dataGridConfigWords.RowHeadersDefaultCellStyle = dataGridViewCellStyle11;
             this.dataGridConfigWords.RowHeadersVisible = false;
             this.dataGridConfigWords.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.dataGridConfigWords.Size = new System.Drawing.Size(160, 34);
@@ -1415,8 +1415,8 @@ namespace PICkit2V2
             this.dataGridProgramMemory.RowHeadersVisible = false;
             this.dataGridProgramMemory.RowHeadersWidth = 75;
             this.dataGridProgramMemory.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
-            dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            this.dataGridProgramMemory.RowsDefaultCellStyle = dataGridViewCellStyle4;
+            dataGridViewCellStyle12.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.dataGridProgramMemory.RowsDefaultCellStyle = dataGridViewCellStyle12;
             this.dataGridProgramMemory.RowTemplate.Height = 17;
             this.dataGridProgramMemory.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.dataGridProgramMemory.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.CellSelect;
@@ -1576,8 +1576,8 @@ namespace PICkit2V2
             this.dataGridViewEEPROM.Name = "dataGridViewEEPROM";
             this.dataGridViewEEPROM.RowHeadersVisible = false;
             this.dataGridViewEEPROM.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
-            dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            this.dataGridViewEEPROM.RowsDefaultCellStyle = dataGridViewCellStyle5;
+            dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.dataGridViewEEPROM.RowsDefaultCellStyle = dataGridViewCellStyle9;
             this.dataGridViewEEPROM.RowTemplate.Height = 17;
             this.dataGridViewEEPROM.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.dataGridViewEEPROM.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.CellSelect;
@@ -1737,7 +1737,7 @@ namespace PICkit2V2
             this.MinimumSize = new System.Drawing.Size(544, 320);
             this.Name = "FormPICkit2";
             this.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
-            this.Text = "PICkitminus Programmer";
+            this.Text = "PKM Programmer";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.pickitFormClosing);
             this.Load += new System.EventHandler(this.FormPICkit2_Load);
             this.Move += new System.EventHandler(this.FormPICkit2_Move);
@@ -1907,7 +1907,7 @@ namespace PICkit2V2
 		private System.Windows.Forms.ToolStripMenuItem lpcUsersGuideToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem skipBlankSectionsToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem autoSearchOnStartToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem pICkitminusReadMeToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem pKMReadMeToolStripMenuItem;
         private System.Windows.Forms.Timer timerInitHW;
         private System.Windows.Forms.ToolStripMenuItem enableAuxiliaryFlashToolStripMenuItem;
     }

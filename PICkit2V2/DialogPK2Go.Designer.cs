@@ -703,7 +703,8 @@ namespace PICkit2V2
             this.label17.Name = "label17";
             this.label17.Size = new System.Drawing.Size(322, 48);
             this.label17.TabIndex = 3;
-            this.label17.Text = "The PICkit 3 unit will indicate it\'s in Programmer-To-Go\r\nmode and ready to program by blinking the \"Active\" \r\nLED twice in succession:";
+            this.label17.Text = "The PICkit 3 unit will indicate it\'s in Programmer-To-Go\r\nmode and ready to progr" +
+    "am by blinking the \"Active\" \r\nLED twice in succession:";
             // 
             // label13
             // 

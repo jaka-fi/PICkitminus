@@ -845,6 +845,7 @@ namespace PICkit2V2
 		private bool checkImportFile = false;
 		private bool oldFirmware = false;
 		private bool bootLoad = false;
+		private bool programmerConnected = false;
 		private bool importGo = false;
 		private bool allowDataEdits = true;
 		private bool progMemJustEdited = false;
@@ -1373,17 +1374,21 @@ namespace PICkit2V2
 			this.openFWFile.InitialDirectory = HomeDirectory;
 			if (!Pk2.isPK3)
 			{
-				// Hide the dev board manual menu items, because we don't distribute them with PICkitminus
+				// Hide the dev board manual menu items, because we don't distribute them with PKM
 				uG44pinToolStripMenuItem.Visible = false;
 				lpcUsersGuideToolStripMenuItem.Visible = false;
 				// Hide the PICkit 3 menu items.
-				if (unitID == "-")
+				if (programmerConnected == false)
+                {
+					this.Text = "PKM programmer";
+				}
+				else if (unitID == "-")
 				{
-					this.Text = "PICkit 2- Programmer";
+					this.Text = "PKM connected to PICkit 2";
 				}
 				else
 				{
-					this.Text = Pk2.ToolName + "- Programmer - " + unitID;
+					this.Text = "PKM connected to " + Pk2.ToolName + " - " + unitID;
 				}
 				calibrateToolStripMenuItem.Text = "Calibrate VDD & Set Unit ID...";
 				revertToMPLABModeToolStripMenuItem.Visible = false;
@@ -1415,17 +1420,17 @@ namespace PICkit2V2
 			}
 			else
 			{
-				// Hide the dev board manual menu items, because we don't distribute them with PICkitminus
+				// Hide the dev board manual menu items, because we don't distribute them with PKM
 				uG44pinToolStripMenuItem.Visible = false;
 				lpcUsersGuideToolStripMenuItem.Visible = false;
 				// Hide the PICkit 2 and unsupported menu items.
 				if (unitID == "-")
 				{
-					this.Text = "PICkit 3- Programmer";
+					this.Text = "PKM connected to PICkit 3";
 				}
 				else
 				{
-					this.Text = Pk2.ToolName + "- Programmer - " + unitID;
+					this.Text = "PKM connected to " + Pk2.ToolName + " - " + unitID;
 				}
 				calibrateToolStripMenuItem.Text = "Set Unit ID...";
 				revertToMPLABModeToolStripMenuItem.Visible = true;
@@ -1516,6 +1521,7 @@ namespace PICkit2V2
 
 			if (detectResult == KONST.PICkit2USB.found)
 			{
+				programmerConnected = true;
 				downloadPICkit2FirmwareToolStripMenuItem.Enabled = true;
 
 				if (Pk2.isPK3)
@@ -1571,6 +1577,7 @@ namespace PICkit2V2
 				chkBoxVddOn.Enabled = false;
 				numUpDnVDD.Enabled = false;
 				deviceToolStripMenuItem.Enabled = false;
+				programmerConnected = true;
 				disableGUIControls(true);
 				if (detectResult == KONST.PICkit2USB.firmwareInvalid && !Pk2.isPK3)
 				{
@@ -1643,6 +1650,7 @@ namespace PICkit2V2
 				displayStatusWindow.BackColor = Color.Salmon;
 				displayStatusWindow.Text =
 					"No programmers found.  Check USB connections\nand use Tools -> Check Communication to retry.";
+				programmerConnected = false;
 				//Pk2.DisconnectPICkit2Unit();		// Ensures read and write handles are null if no device found, doesn't seem to be needed
 				return false;
 			}
@@ -7395,8 +7403,6 @@ namespace PICkit2V2
 			// Verify Configuration --------------------------------------------------------------------
 			if (Pk2.FamilyIsdsPIC33AK())
             {
-				//bool akVerify = Pk2.VerifyConfigOutsideProgMemWithAddress();
-				bool akVerify = true;
 				Pk2.RunScript(KONST.PROG_ENTRY, 1);
 				Pk2.DownloadAddress3Raw((int)Pk2.DevFile.PartsList[Pk2.ActivePart].ConfigAddr);
 				Pk2.RunScript(KONST.PROGMEM_ADDRSET, 1);
@@ -7924,7 +7930,7 @@ namespace PICkit2V2
 		{
 			try
 			{
-				System.Diagnostics.Process.Start(HomeDirectory + "\\PICkitminus Readme.txt");
+				System.Diagnostics.Process.Start(HomeDirectory + "\\PKM Readme.txt");
 			}
 			catch
 			{
@@ -8350,7 +8356,7 @@ namespace PICkit2V2
 
 			try
 			{
-				hexFile = File.CreateText(strPath + "\\PICkitminus.ini");
+				hexFile = File.CreateText(strPath + "\\PKM.ini");
 			}
 			catch       // e.g. no write permission. Maybe program started from CD-ROM?
 			{
@@ -8358,7 +8364,7 @@ namespace PICkit2V2
 			}
 
 			// Comments
-			string value = ";PICkitminus version " + Constants.AppVersion + " INI file.";
+			string value = ";PKM version " + Constants.AppVersion + " INI file.";
 			hexFile.WriteLine(value);
 			DateTime now = new DateTime();
 			now = System.DateTime.Now;
@@ -8779,7 +8785,7 @@ namespace PICkit2V2
 			hexFile.WriteLine("SDWF: " + WarningWavFile);
 			hexFile.WriteLine("SDEF: " + ErrorWavFile);
 
-			// PICkitminus settings -------------------------------------------------------
+			// PKM settings -------------------------------------------------------
 			value = "N";
 			if (skipBlankSectionsToolStripMenuItem.Checked)
 			{
@@ -8841,7 +8847,7 @@ namespace PICkit2V2
 
 				FileInfo hexFile;
 
-				hexFile = new FileInfo(strPath + "\\PICkitminus.ini");
+				hexFile = new FileInfo(strPath + "\\PKM.ini");
 
 				// init default sounds locations
 				SuccessWavFile = HomeDirectory + SuccessWavFile;
@@ -9461,7 +9467,7 @@ namespace PICkit2V2
 								break;
 
 							// JAKA
-							// PICkitminus settings ---------------------------
+							// PKM settings ---------------------------
 							case "SKIP:":
 								if (string.Compare(fileLine.Substring(6, 1), "N") == 0)
 								{
@@ -9605,7 +9611,7 @@ namespace PICkit2V2
 		{
 			try
 			{
-				System.Diagnostics.Process.Start("http://kair.us/projects/pickitminus");
+				System.Diagnostics.Process.Start("http://kair.us/projects/pkm");
 			}
 			catch
 			{
@@ -11486,7 +11492,7 @@ namespace PICkit2V2
 		{
 			try
 			{
-				System.Diagnostics.Process.Start("http://kair.us/projects/pickitminus");
+				System.Diagnostics.Process.Start("http://kair.us/projects/pkm");
 			}
 			catch
 			{

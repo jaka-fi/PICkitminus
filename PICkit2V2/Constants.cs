@@ -16,20 +16,20 @@ namespace PICkit2V2
 		// min firmware version Pk2
 		public const byte FWVerMajorReq = 2;
 		public const byte FWVerMinorReq = 32;
-		public const byte FWVerDotReq = 2;
-		public const string FWFileName = "PK2V023202.hex";
+		public const byte FWVerDotReq = 4;
+		public const string FWFileName = "PK2V023204.hex";
 
 		// min firmware version PK2M
 		public const byte FWVerMajorReqPK2M = 2;
 		public const byte FWVerMinorReqPK2M = 32;
-		public const byte FWVerDotReqPK2M = 2;
-		public const string FWFileNamePK2M = "PK2MV023202.hex";
+		public const byte FWVerDotReqPK2M = 4;
+		public const string FWFileNamePK2M = "PK2MV023204.hex";
 
 		// min firmware version Pk3 / PKOB
 		public const byte FWVerMajorReqPk3 = 2;
 		public const byte FWVerMinorReqPk3 = 32;
 		public const byte FWVerDotReqPk3 = 4;
-		public const string FWFileNamePk3 = "PK3OSV023203.hex";
+		public const string FWFileNamePk3 = "PK3OSV023204.hex";
 		public const string BLFileNamePk3 = "PK3BLV011405.hex"; // matches the MPLAB bootlaoder version number
 		public const string FWFileNamePkob = "PK3OSV023203.hex";
 

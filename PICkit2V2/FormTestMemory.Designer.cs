@@ -32,6 +32,7 @@ namespace PICkit2V2
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormTestMemory));
             this.dataGridTestMemory = new System.Windows.Forms.DataGridView();
             this.label1 = new System.Windows.Forms.Label();
             this.textBoxTestMemSize = new System.Windows.Forms.TextBox();
@@ -76,8 +77,7 @@ namespace PICkit2V2
             dataGridViewCellStyle2.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
             dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dataGridTestMemory.DefaultCellStyle = dataGridViewCellStyle2;
-            this.dataGridTestMemory.Location = new System.Drawing.Point(16, 52);
-            this.dataGridTestMemory.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.dataGridTestMemory.Location = new System.Drawing.Point(13, 42);
             this.dataGridTestMemory.MultiSelect = false;
             this.dataGridTestMemory.Name = "dataGridTestMemory";
             dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
@@ -96,38 +96,35 @@ namespace PICkit2V2
             this.dataGridTestMemory.RowTemplate.Height = 17;
             this.dataGridTestMemory.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.dataGridTestMemory.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.CellSelect;
-            this.dataGridTestMemory.Size = new System.Drawing.Size(467, 171);
+            this.dataGridTestMemory.Size = new System.Drawing.Size(374, 137);
             this.dataGridTestMemory.TabIndex = 5;
             this.dataGridTestMemory.CellEndEdit += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridTestMemory_CellEndEdit);
             // 
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(12, 23);
-            this.label1.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label1.Location = new System.Drawing.Point(10, 18);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(139, 17);
+            this.label1.Size = new System.Drawing.Size(105, 13);
             this.label1.TabIndex = 6;
             this.label1.Text = "Test Memory Words:";
             // 
             // textBoxTestMemSize
             // 
-            this.textBoxTestMemSize.Location = new System.Drawing.Point(160, 20);
-            this.textBoxTestMemSize.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.textBoxTestMemSize.Location = new System.Drawing.Point(128, 16);
             this.textBoxTestMemSize.Name = "textBoxTestMemSize";
-            this.textBoxTestMemSize.Size = new System.Drawing.Size(64, 22);
+            this.textBoxTestMemSize.Size = new System.Drawing.Size(52, 20);
             this.textBoxTestMemSize.TabIndex = 7;
-            this.textBoxTestMemSize.Leave += new System.EventHandler(this.textBoxTestMemSize_Leave);
             this.textBoxTestMemSize.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.textBoxTestMemSize_KeyPress);
+            this.textBoxTestMemSize.Leave += new System.EventHandler(this.textBoxTestMemSize_Leave);
             // 
             // labelTestMemSize8
             // 
             this.labelTestMemSize8.AutoSize = true;
             this.labelTestMemSize8.ForeColor = System.Drawing.Color.Red;
-            this.labelTestMemSize8.Location = new System.Drawing.Point(233, 16);
-            this.labelTestMemSize8.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.labelTestMemSize8.Location = new System.Drawing.Point(186, 13);
             this.labelTestMemSize8.Name = "labelTestMemSize8";
-            this.labelTestMemSize8.Size = new System.Drawing.Size(92, 34);
+            this.labelTestMemSize8.Size = new System.Drawing.Size(69, 26);
             this.labelTestMemSize8.TabIndex = 22;
             this.labelTestMemSize8.Text = "Must be\r\nmultiple of 16";
             this.labelTestMemSize8.Visible = false;
@@ -136,20 +133,18 @@ namespace PICkit2V2
             // 
             this.label11.AutoSize = true;
             this.label11.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label11.Location = new System.Drawing.Point(16, 226);
-            this.label11.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label11.Location = new System.Drawing.Point(13, 181);
             this.label11.Name = "label11";
-            this.label11.Size = new System.Drawing.Size(120, 17);
+            this.label11.Size = new System.Drawing.Size(91, 13);
             this.label11.TabIndex = 23;
             this.label11.Text = "Hex Import-Export";
             // 
             // checkBoxTestMemImportExport
             // 
             this.checkBoxTestMemImportExport.AutoSize = true;
-            this.checkBoxTestMemImportExport.Location = new System.Drawing.Point(16, 246);
-            this.checkBoxTestMemImportExport.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.checkBoxTestMemImportExport.Location = new System.Drawing.Point(13, 197);
             this.checkBoxTestMemImportExport.Name = "checkBoxTestMemImportExport";
-            this.checkBoxTestMemImportExport.Size = new System.Drawing.Size(161, 21);
+            this.checkBoxTestMemImportExport.Size = new System.Drawing.Size(125, 17);
             this.checkBoxTestMemImportExport.TabIndex = 24;
             this.checkBoxTestMemImportExport.Text = "Include Test Memory";
             this.checkBoxTestMemImportExport.UseVisualStyleBackColor = true;
@@ -158,45 +153,41 @@ namespace PICkit2V2
             // label2
             // 
             this.label2.BackColor = System.Drawing.Color.LightSteelBlue;
-            this.label2.Location = new System.Drawing.Point(357, 7);
-            this.label2.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label2.Location = new System.Drawing.Point(286, 6);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(60, 16);
+            this.label2.Size = new System.Drawing.Size(48, 13);
             this.label2.TabIndex = 25;
             this.label2.Text = "UserIDs";
             // 
             // label3
             // 
             this.label3.BackColor = System.Drawing.Color.LightSalmon;
-            this.label3.Location = new System.Drawing.Point(423, 7);
-            this.label3.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label3.Location = new System.Drawing.Point(338, 6);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(60, 16);
+            this.label3.Size = new System.Drawing.Size(48, 13);
             this.label3.TabIndex = 26;
             this.label3.Text = "Config";
             // 
             // labelBLConfig
             // 
             this.labelBLConfig.AutoSize = true;
-            this.labelBLConfig.Location = new System.Drawing.Point(307, 246);
-            this.labelBLConfig.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.labelBLConfig.Location = new System.Drawing.Point(246, 197);
             this.labelBLConfig.Name = "labelBLConfig";
-            this.labelBLConfig.Size = new System.Drawing.Size(110, 17);
+            this.labelBLConfig.Size = new System.Drawing.Size(83, 13);
             this.labelBLConfig.TabIndex = 27;
             this.labelBLConfig.Text = "Baseline Config:";
             // 
             // textBoxBaselineConfig
             // 
             this.textBoxBaselineConfig.BackColor = System.Drawing.Color.LightSalmon;
-            this.textBoxBaselineConfig.Location = new System.Drawing.Point(417, 242);
-            this.textBoxBaselineConfig.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.textBoxBaselineConfig.Location = new System.Drawing.Point(334, 194);
             this.textBoxBaselineConfig.Name = "textBoxBaselineConfig";
-            this.textBoxBaselineConfig.Size = new System.Drawing.Size(64, 22);
+            this.textBoxBaselineConfig.Size = new System.Drawing.Size(52, 20);
             this.textBoxBaselineConfig.TabIndex = 28;
             this.textBoxBaselineConfig.Text = "0000";
             this.textBoxBaselineConfig.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.textBoxBaselineConfig.Leave += new System.EventHandler(this.textBoxBaselineConfig_Leave);
             this.textBoxBaselineConfig.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.textBoxBaselineConfig_KeyPress);
+            this.textBoxBaselineConfig.Leave += new System.EventHandler(this.textBoxBaselineConfig_Leave);
             // 
             // labelNotSupported
             // 
@@ -204,20 +195,18 @@ namespace PICkit2V2
             this.labelNotSupported.BackColor = System.Drawing.SystemColors.Info;
             this.labelNotSupported.Font = new System.Drawing.Font("Microsoft Sans Serif", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.labelNotSupported.ForeColor = System.Drawing.Color.Red;
-            this.labelNotSupported.Location = new System.Drawing.Point(37, 100);
-            this.labelNotSupported.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.labelNotSupported.Location = new System.Drawing.Point(30, 80);
             this.labelNotSupported.Name = "labelNotSupported";
-            this.labelNotSupported.Size = new System.Drawing.Size(379, 62);
+            this.labelNotSupported.Size = new System.Drawing.Size(306, 50);
             this.labelNotSupported.TabIndex = 29;
             this.labelNotSupported.Text = "Test Memory Not Supported\r\n            on this family";
             this.labelNotSupported.Visible = false;
             // 
             // buttonClearTestMem
             // 
-            this.buttonClearTestMem.Location = new System.Drawing.Point(208, 239);
-            this.buttonClearTestMem.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.buttonClearTestMem.Location = new System.Drawing.Point(166, 191);
             this.buttonClearTestMem.Name = "buttonClearTestMem";
-            this.buttonClearTestMem.Size = new System.Drawing.Size(67, 28);
+            this.buttonClearTestMem.Size = new System.Drawing.Size(54, 22);
             this.buttonClearTestMem.TabIndex = 30;
             this.buttonClearTestMem.Text = "Clear";
             this.buttonClearTestMem.UseVisualStyleBackColor = true;
@@ -226,19 +215,17 @@ namespace PICkit2V2
             // label4
             // 
             this.label4.BackColor = System.Drawing.Color.Gold;
-            this.label4.Location = new System.Drawing.Point(423, 28);
-            this.label4.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label4.Location = new System.Drawing.Point(338, 22);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(60, 16);
+            this.label4.Size = new System.Drawing.Size(48, 13);
             this.label4.TabIndex = 31;
             this.label4.Text = "CalWrd";
             // 
             // buttonWriteCalWords
             // 
-            this.buttonWriteCalWords.Location = new System.Drawing.Point(335, 266);
-            this.buttonWriteCalWords.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.buttonWriteCalWords.Location = new System.Drawing.Point(268, 213);
             this.buttonWriteCalWords.Name = "buttonWriteCalWords";
-            this.buttonWriteCalWords.Size = new System.Drawing.Size(111, 28);
+            this.buttonWriteCalWords.Size = new System.Drawing.Size(89, 22);
             this.buttonWriteCalWords.TabIndex = 32;
             this.buttonWriteCalWords.Text = "Write CalWrd";
             this.buttonWriteCalWords.UseVisualStyleBackColor = true;
@@ -248,10 +235,9 @@ namespace PICkit2V2
             // 
             this.labelCalWarning.AutoSize = true;
             this.labelCalWarning.ForeColor = System.Drawing.Color.Red;
-            this.labelCalWarning.Location = new System.Drawing.Point(323, 226);
-            this.labelCalWarning.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.labelCalWarning.Location = new System.Drawing.Point(258, 181);
             this.labelCalWarning.Name = "labelCalWarning";
-            this.labelCalWarning.Size = new System.Drawing.Size(136, 34);
+            this.labelCalWarning.Size = new System.Drawing.Size(103, 26);
             this.labelCalWarning.TabIndex = 33;
             this.labelCalWarning.Text = "Writing Cal Words\r\nwill erase ALL Flash!";
             this.labelCalWarning.TextAlign = System.Drawing.ContentAlignment.TopCenter;
@@ -259,9 +245,9 @@ namespace PICkit2V2
             // 
             // FormTestMemory
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(120F, 120F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            this.ClientSize = new System.Drawing.Size(500, 300);
+            this.ClientSize = new System.Drawing.Size(400, 240);
             this.Controls.Add(this.labelCalWarning);
             this.Controls.Add(this.buttonWriteCalWords);
             this.Controls.Add(this.label4);
@@ -278,7 +264,7 @@ namespace PICkit2V2
             this.Controls.Add(this.label1);
             this.Controls.Add(this.dataGridTestMemory);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
-            this.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "FormTestMemory";

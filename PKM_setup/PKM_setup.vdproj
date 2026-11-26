@@ -3,7 +3,7 @@
 "VSVersion" = "3:800"
 "ProjectType" = "8:{978C614F-708E-4E1A-B201-565925725DBA}"
 "IsWebType" = "8:FALSE"
-"ProjectName" = "8:PICkitminus_setup_net20"
+"ProjectName" = "8:PKM_setup_net20"
 "LanguageId" = "3:1033"
 "CodePage" = "3:1252"
 "UILanguageId" = "3:1033"
@@ -13,6 +13,12 @@
 "SccProvider" = "8:"
     "Hierarchy"
     {
+        "Entry"
+        {
+        "MsmKey" = "8:_07C928B80E1D46998BC33460D8500939"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
         "Entry"
         {
         "MsmKey" = "8:_0D0B016C45AE4C46A3FA84336F9FD3B1"
@@ -39,19 +45,7 @@
         }
         "Entry"
         {
-        "MsmKey" = "8:_2215242D11AD4E2F82F394A6CB8D268F"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
         "MsmKey" = "8:_3ABF45BBF98A4C43A7D6A3787058D038"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_426C29C805B245179C4B295FEFA7EEC4"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -69,12 +63,6 @@
         }
         "Entry"
         {
-        "MsmKey" = "8:_5D712C0482B44D58A2D2BCA2EF6EDD8D"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
         "MsmKey" = "8:_6AE31FB252D646059A70F9AD07C35FD2"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
@@ -82,12 +70,6 @@
         "Entry"
         {
         "MsmKey" = "8:_6DE46926C8864B5FBC8882DFF240F312"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_72B4F06516E549F09BEB78AA183FC4E7"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -123,7 +105,25 @@
         }
         "Entry"
         {
+        "MsmKey" = "8:_ECB011360A374FF59F843F85048538EF"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_EF2250875B7A422AAAD39C95DF863951"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
         "MsmKey" = "8:_F27C7B70F04740DDA284A17AC8DF4C1F"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_F9BB996BDE354490A64E3C80664968CE"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -173,7 +173,7 @@
         "DisplayName" = "8:Release"
         "IsDebugOnly" = "11:FALSE"
         "IsReleaseOnly" = "11:TRUE"
-        "OutputFilename" = "8:Release\\PICkitminus.msi"
+        "OutputFilename" = "8:Release\\PKM.msi"
         "PackageFilesAs" = "3:2"
         "PackageFileSize" = "3:-2147483648"
         "CabType" = "3:1"
@@ -223,6 +223,26 @@
         }
         "File"
         {
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_07C928B80E1D46998BC33460D8500939"
+            {
+            "SourcePath" = "8:..\\PICkit2V2\\bin\\Release\\PK2MV023204.hex"
+            "TargetName" = "8:PK2MV023204.hex"
+            "Tag" = "8:"
+            "Folder" = "8:_732EC017B72740F9A6D4A79C884CFCE7"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_0D0B016C45AE4C46A3FA84336F9FD3B1"
             {
             "SourcePath" = "8:..\\PICkit2V2\\bin\\Release\\license.txt"
@@ -283,52 +303,12 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_2215242D11AD4E2F82F394A6CB8D268F"
-            {
-            "SourcePath" = "8:..\\PICkit2V2\\bin\\Release\\PICkitminus Readme.txt"
-            "TargetName" = "8:PICkitminus Readme.txt"
-            "Tag" = "8:"
-            "Folder" = "8:_732EC017B72740F9A6D4A79C884CFCE7"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_3ABF45BBF98A4C43A7D6A3787058D038"
             {
             "SourcePath" = "8:..\\PICkit2V2\\bin\\Release\\Sounds\\error.wav"
             "TargetName" = "8:error.wav"
             "Tag" = "8:"
             "Folder" = "8:_15AFC87B5C274EA5AB36C5A0502CF49A"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_426C29C805B245179C4B295FEFA7EEC4"
-            {
-            "SourcePath" = "8:..\\PICkit2V2\\bin\\Release\\PK2MV023202.hex"
-            "TargetName" = "8:PK2MV023202.hex"
-            "Tag" = "8:"
-            "Folder" = "8:_732EC017B72740F9A6D4A79C884CFCE7"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -383,26 +363,6 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_5D712C0482B44D58A2D2BCA2EF6EDD8D"
-            {
-            "SourcePath" = "8:..\\PICkit2V2\\bin\\Release\\PK2V023202.hex"
-            "TargetName" = "8:PK2V023202.hex"
-            "Tag" = "8:"
-            "Folder" = "8:_732EC017B72740F9A6D4A79C884CFCE7"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_6AE31FB252D646059A70F9AD07C35FD2"
             {
             "SourcePath" = "8:..\\PICkit2V2\\bin\\Release\\PK3BLV011405.hex"
@@ -427,26 +387,6 @@
             {
             "SourcePath" = "8:..\\PICkit2V2\\bin\\Release\\PK2DeviceFile.dat"
             "TargetName" = "8:PK2DeviceFile.dat"
-            "Tag" = "8:"
-            "Folder" = "8:_732EC017B72740F9A6D4A79C884CFCE7"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_72B4F06516E549F09BEB78AA183FC4E7"
-            {
-            "SourcePath" = "8:..\\PICkit2V2\\bin\\Release\\PK3OSV023202.hex"
-            "TargetName" = "8:PK3OSV023202.hex"
             "Tag" = "8:"
             "Folder" = "8:_732EC017B72740F9A6D4A79C884CFCE7"
             "Condition" = "8:"
@@ -563,12 +503,72 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_ECB011360A374FF59F843F85048538EF"
+            {
+            "SourcePath" = "8:..\\PICkit2V2\\bin\\Release\\PK3OSV023204.hex"
+            "TargetName" = "8:PK3OSV023204.hex"
+            "Tag" = "8:"
+            "Folder" = "8:_732EC017B72740F9A6D4A79C884CFCE7"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_EF2250875B7A422AAAD39C95DF863951"
+            {
+            "SourcePath" = "8:..\\PICkit2V2\\bin\\Release\\PK2V023204.hex"
+            "TargetName" = "8:PK2V023204.hex"
+            "Tag" = "8:"
+            "Folder" = "8:_732EC017B72740F9A6D4A79C884CFCE7"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_F27C7B70F04740DDA284A17AC8DF4C1F"
             {
             "SourcePath" = "8:..\\PICkit2V2\\bin\\Release\\Sounds\\warning.wav"
             "TargetName" = "8:warning.wav"
             "Tag" = "8:"
             "Folder" = "8:_15AFC87B5C274EA5AB36C5A0502CF49A"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_F9BB996BDE354490A64E3C80664968CE"
+            {
+            "SourcePath" = "8:..\\PICkit2V2\\bin\\Release\\PKM Readme.txt"
+            "TargetName" = "8:PKM Readme.txt"
+            "Tag" = "8:"
+            "Folder" = "8:_732EC017B72740F9A6D4A79C884CFCE7"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -649,20 +649,20 @@
         "Product"
         {
         "Name" = "8:Microsoft Visual Studio"
-        "ProductName" = "8:PICkitminus"
-        "ProductCode" = "8:{57EF3460-3526-468A-B55C-578566537C74}"
-        "PackageCode" = "8:{23B85930-F0B1-49B7-AB83-BF158B6E84AD}"
+        "ProductName" = "8:PKM"
+        "ProductCode" = "8:{16D06135-E783-4209-AD75-806DCF9FB72C}"
+        "PackageCode" = "8:{D0E422E4-E101-4335-AFF8-83573C893DDB}"
         "UpgradeCode" = "8:{6A727D5A-945C-4CC9-8FB7-8CAABEBDE1B8}"
         "AspNetVersion" = "8:2.0.50727.0"
         "RestartWWWService" = "11:FALSE"
         "RemovePreviousVersions" = "11:FALSE"
         "DetectNewerInstalledVersion" = "11:TRUE"
         "InstallAllUsers" = "11:FALSE"
-        "ProductVersion" = "8:3.28.03"
+        "ProductVersion" = "8:3.30.00"
         "Manufacturer" = "8:jaka"
         "ARPHELPTELEPHONE" = "8:"
         "ARPHELPLINK" = "8:"
-        "Title" = "8:PICkitminus"
+        "Title" = "8:PKM"
         "Subject" = "8:"
         "ARPCONTACT" = "8:jaka"
         "Keywords" = "8:"
@@ -773,7 +773,7 @@
         {
             "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_A864E62787964A0999374D162FCEC798"
             {
-            "Name" = "8:PICkitminus"
+            "Name" = "8:PKM programmer"
             "Arguments" = "8:"
             "Description" = "8:"
             "ShowCmd" = "3:1"
@@ -787,7 +787,7 @@
             }
             "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_F24D1E59CC7D494F830A7334DC5FA661"
             {
-            "Name" = "8:PICkitminus"
+            "Name" = "8:PKM programmer"
             "Arguments" = "8:"
             "Description" = "8:"
             "ShowCmd" = "3:1"
@@ -1200,7 +1200,7 @@
         {
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_19C6545BC4054270AF7751DF58E9DF8B"
             {
-            "SourcePath" = "8:..\\PICkit2V2\\obj\\x86\\Release\\PICkitminus.exe"
+            "SourcePath" = "8:..\\PICkit2V2\\obj\\x86\\Release\\PKM.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_732EC017B72740F9A6D4A79C884CFCE7"

@@ -78,11 +78,8 @@ namespace PICkit2V2
                 if (Pk2.FamilyIsdsPIC33AK())
                 { // dsPIC33AK
                     programMemStart = Constants.P33AK_PROGRAM_FLASH_START_ADDR;
-                    //bootMemStart = Constants.P32_BOOT_FLASH_START_ADDR;
-                    //progMemSizeBytes -= (int)bootMemSize * bytesPerWord;
                     progMemSizeBytes += (int)programMemStart;
-                    //cfgBytesPerWord = 2;
-                }
+				}
                 uint bootMemEnd = bootMemStart + (bootMemSize * (uint)bytesPerWord);   
                 int bootArrayStart = (int)(Pk2.DevFile.PartsList[Pk2.ActivePart].ProgramMem - bootMemSize);
 
@@ -445,9 +442,15 @@ namespace PICkit2V2
             StreamWriter hexFile = new StreamWriter(filePath);
             
             // Start with segment zero
-            if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].BlankValue > 0xFFFFFF)
+            if (Pk2.FamilyIsPIC32())
             { // PIC32
                 hexFile.WriteLine(":020000041D00DD");
+            }
+            else if (Pk2.FamilyIsdsPIC33AK())
+            { // dsPIC33AK: segment of program flash start address
+                string akSegmentLine = string.Format(":02000004{0:X4}", (int)(Constants.P33AK_PROGRAM_FLASH_START_ADDR >> 16));
+                akSegmentLine += string.Format("{0:X2}", computeChecksum(akSegmentLine));
+                hexFile.WriteLine(akSegmentLine);
             }
             else
             {
@@ -465,10 +468,11 @@ namespace PICkit2V2
                 programEnd -= (int)Pk2.DevFile.PartsList[Pk2.ActivePart].BootFlash;
             }
             if (Pk2.FamilyIsdsPIC33AK())
-            { // PIC32
+            { // dsPIC33AK
                 fileSegment = (int)(Constants.P33AK_PROGRAM_FLASH_START_ADDR >> 16);
                 fileAddress = (int)(Constants.P33AK_PROGRAM_FLASH_START_ADDR & 0xFFFF);
-                programEnd -= (int)(Constants.P33AK_PROGRAM_FLASH_START_ADDR + Pk2.DevFile.PartsList[Pk2.ActivePart].ProgramMem);
+                // programEnd is a word count (array index), not an address
+                programEnd = Math.Min(programEnd, (int)Pk2.DevFile.PartsList[Pk2.ActivePart].ProgramMem);
             }
 
             if (Pk2.PartHasAuxFlash())
@@ -493,7 +497,8 @@ namespace PICkit2V2
                         for (int i = arrayIncrement-1; i >= 0; i--)
                         {
                             // check if the line has data or blanks
-                            if (Pk2.DeviceBuffers.ProgramMemory[arrayIndex + i] == blankValue)
+                            if (((arrayIndex + i) >= Pk2.DeviceBuffers.ProgramMemory.Length) ||
+                                (Pk2.DeviceBuffers.ProgramMemory[arrayIndex + i] == blankValue))
                             {
                                 numBlanks++;
                             }
@@ -536,7 +541,8 @@ namespace PICkit2V2
                     arrayIndex += arrayIncrement;
                     
                     // check for segment boundary
-                    if ((fileAddress > 0xFFFF) && (arrayIndex < Pk2.DeviceBuffers.ProgramMemory.Length))
+                    int segmentLimit = Pk2.FamilyIsdsPIC33AK() ? programEnd : Pk2.DeviceBuffers.ProgramMemory.Length;
+                    if ((fileAddress > 0xFFFF) && (arrayIndex < segmentLimit))
                     {
                         fileSegment += fileAddress >> 16;
                         fileAddress &= 0xFFFF;
@@ -734,7 +740,41 @@ namespace PICkit2V2
                     cfgBytesPerWord = 2;
                 }
                 int configWords = Pk2.DevFile.PartsList[Pk2.ActivePart].ConfigWords;
-                if ((configWords > 0) && (Pk2.DevFile.PartsList[Pk2.ActivePart].ConfigAddr >
+                if (Pk2.FamilyIsdsPIC33AK())
+                { // dsPIC33AK: config region is separate from program flash, 1 array word = 4 hex bytes,
+                  // array index = (address - ConfigAddr) / 4, same as in ImportHexFile.
+                    uint akConfigAddr = Pk2.DevFile.PartsList[Pk2.ActivePart].ConfigAddr;
+                    int akWordsPerLine = 16 / bytesPerWord;
+                    int akCfgCount = Math.Min(configWords, Pk2.DeviceBuffers.ConfigWords.Length);
+                    uint akCfgSegment = 0xFFFFFFFF;     // forces a segment line before the first config line
+                    bool akAnyCfgLine = false;
+                    for (int idx = 0; idx < akCfgCount; idx += akWordsPerLine)
+                    {
+                        int n = Math.Min(akWordsPerLine, akCfgCount - idx);
+                        bool allBlank = true;
+                        for (int i = 0; i < n; i++)
+                        {
+                            if (Pk2.DeviceBuffers.ConfigWords[idx + i] != blankValue)
+                            {
+                                allBlank = false;
+                                break;
+                            }
+                        }
+                        if (packed && allBlank)
+                        {
+                            continue;
+                        }
+                        WriteHexWordLine(hexFile, ref akCfgSegment, akConfigAddr + (uint)(idx * bytesPerWord),
+                                         Pk2.DeviceBuffers.ConfigWords, idx, n, bytesPerWord);
+                        akAnyCfgLine = true;
+                    }
+                    if (!akAnyCfgLine && akCfgCount > 0)
+                    { // All blank in packed mode: write one line so ImportHexFile still finds config data
+                        WriteHexWordLine(hexFile, ref akCfgSegment, akConfigAddr,
+                                         Pk2.DeviceBuffers.ConfigWords, 0, Math.Min(akWordsPerLine, akCfgCount), bytesPerWord);
+                    }
+                }
+                else if ((configWords > 0) && (Pk2.DevFile.PartsList[Pk2.ActivePart].ConfigAddr >
                     (Pk2.DevFile.PartsList[Pk2.ActivePart].ProgramMem * bytesPerWord)))
                 { // If there are Config words and they aren't at the end of program flash
                     uint configAddr = Pk2.DevFile.PartsList[Pk2.ActivePart].ConfigAddr;
@@ -771,7 +811,7 @@ namespace PICkit2V2
                         {
                             // convert entire array word to hex string of 4 bytes.
                             uint cfgWord = Pk2.DeviceBuffers.ConfigWords[cfgsWritten + i];
-                            if (Pk2.DevFile.Families[Pk2.GetActiveFamily()].BlankValue > 0xFFFFFF)
+                            if (Pk2.FamilyIsPIC32())
                             {// PIC32
                                 cfgWord |= ~(uint)Pk2.DevFile.PartsList[Pk2.ActivePart].ConfigMasks[cfgsWritten + i];
                                 cfgWord &= Pk2.DevFile.PartsList[Pk2.ActivePart].ConfigBlank[cfgsWritten + i];
@@ -895,7 +935,7 @@ namespace PICkit2V2
 
                         fileAddress += 16;
                         arrayIndex += arrayIncrement;
-                    } while (arrayIndex < Pk2.DeviceBuffers.UserIDs.Length);
+                    } while (arrayIndex < Math.Min(userIDs, Pk2.DeviceBuffers.UserIDs.Length));
                 }
             }
             // Test Memory --------------------------------------------------------------------------------
@@ -949,12 +989,37 @@ namespace PICkit2V2
             string value;
             DateTime now = new DateTime();
             now = System.DateTime.Now;
-            value = ";Exported " + now.Date.ToShortDateString() + " " + now.ToShortTimeString() + " from PICkitminus " + Constants.AppVersion;
+            value = ";Exported " + now.Date.ToShortDateString() + " " + now.ToShortTimeString() + " from PKM " + Constants.AppVersion;
             hexFile.WriteLine(value);
             hexFile.Close();
             return true;
         }
         
+        // Writes one data record (optionally preceded by a segment record) for 32-bit array words, little-endian.
+        private static void WriteHexWordLine(StreamWriter hexFile, ref uint currentSegment, uint byteAddress,
+                                             uint[] words, int firstWord, int wordCount, int bytesPerWord)
+        {
+            uint segment = byteAddress >> 16;
+            if (segment != currentSegment)
+            {
+                string segmentLine = string.Format(":02000004{0:X4}", segment);
+                segmentLine += string.Format("{0:X2}", computeChecksum(segmentLine));
+                hexFile.WriteLine(segmentLine);
+                currentSegment = segment;
+            }
+            string hexLine = string.Format(":{0:X2}{1:X4}00", wordCount * bytesPerWord, byteAddress & 0xFFFF);
+            for (int i = 0; i < wordCount; i++)
+            {
+                string hexWord = string.Format("{0:X8}", words[firstWord + i]);
+                for (int j = 0; j < bytesPerWord; j++)
+                {
+                    hexLine += hexWord.Substring((6 - 2 * j), 2);
+                }
+            }
+            hexLine += string.Format("{0:X2}", computeChecksum(hexLine));
+            hexFile.WriteLine(hexLine);
+        }
+
         public static bool ExportBINFile(string filePath)
         { // for serial EEPROMS only
         

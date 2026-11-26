@@ -441,6 +441,7 @@ namespace PICkit2V2
             this.Controls.Add(this.panelCal);
             this.Controls.Add(this.panelSetup);
             this.Controls.Add(this.panelIntro);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "DialogCalibrate";
