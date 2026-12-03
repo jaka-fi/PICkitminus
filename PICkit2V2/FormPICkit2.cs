@@ -771,6 +771,11 @@ using Pk3h = PICkit2V2.PK3Helpers;
 // version 3.28.07 - 22 Nov 2026 JAKA
 // Feature: PIC32AK / dsPIC33AK write support.
 // Change:  Move MSB1st checkings to separate function
+//
+// version 3.30.00 - 2 Dec 2026 JAKA
+// Change:  Rename software to PKM programmer
+// Bug Fix: Fix User ID write for devices which have more than 64 bytes of User ID
+//          data and dedicated User ID write script (e.g. dsPIC30F family)
 
 
 namespace PICkit2V2
@@ -4857,10 +4862,10 @@ namespace PICkit2V2
 
 			// Erase Device First
 			bool reWriteEE = false;
-			//if (checkBoxProgMemEnabled.Checked && (checkBoxEEMem.Checked || !checkBoxEEMem.Enabled) && !stopOperation)
 			if (((!Pk2.PartHasAuxFlash() && checkBoxProgMemEnabled.Checked && (checkBoxEEMem.Checked || !checkBoxEEEnaShadow))
 				|| (Pk2.PartHasAuxFlash() && enableAuxiliaryFlashToolStripMenuItem.Checked))
 				&& !stopOperation)
+			//if (checkBoxProgMemEnabled.Checked && (checkBoxEEMem.Checked || !checkBoxEEEnaShadow) && !stopOperation)
 			{ // chip erase when programming all
 				if (useLowVoltageRowErase)
 				{ // use row erases
@@ -5132,7 +5137,6 @@ namespace PICkit2V2
 					bool wholeChunkIsBlank = true;
 					bool previousChunkWasBlank = true;
 					bool auxFlashAddressWritten = false;
-					//bool auxFlashAddressJustWritten = false;
 
 					do
 					{
@@ -5234,15 +5238,6 @@ namespace PICkit2V2
                             {
 								Pk2.RunScript(KONST.PROGMEM_WR, scriptRunsThisChunk);
 							}
-
-							/*
-							if ((wordsWritten < endOfBuffer) || !Pk2.FamilyIsdsPIC33AK())
-									Pk2.RunScript(KONST.PROGMEM_WR, scriptRunsToUseDownload);
-							else
-							{
-								Pk2.RunScript(KONST.PROGMEM_WR, lastLoopScriptRuns);
-								Thread.Sleep(10);
-							}*/
 						}
 
 						if (Pk2.PartHasAuxFlash()
@@ -5535,20 +5530,26 @@ namespace PICkit2V2
 						downloadBuffer[downloadIndex++] = (byte)(memWord & 0xFF);
 						checksumPk2Go += (byte)(memWord & 0xFF);
 					}
-
 				}
 
 				// if OTP, download data, only if it's not all blank. Also don't write OTP if already written.
 				if (((!Pk2.PartHasCustomerOTP()) || (!uIDIsBlank && !OTPAlreadyWritten)) && !stopOperation)
 				{
 					int maxDownloadIndex = downloadIndex;
-					int wordsPerWrite = Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemWrWords;
+					int wordsPerWrite;
+					if (Pk2.DevFile.PartsList[Pk2.ActivePart].UserIDWrScript == Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemWrScript)
+					{
+						wordsPerWrite = Pk2.DevFile.PartsList[Pk2.ActivePart].ProgMemWrWords;
+					}
+					else
+					{
+						wordsPerWrite = Pk2.DevFile.PartsList[Pk2.ActivePart].UserIDWords;
+					}
+
 
 					if (maxDownloadIndex > KONST.DownLoadBufferSize)
 					{
 						maxDownloadIndex = KONST.DownLoadBufferSize;
-
-
 						while ((maxDownloadIndex % (bytesPerID * wordsPerWrite)) != 0)
 						{
 							maxDownloadIndex--;
@@ -5575,35 +5576,31 @@ namespace PICkit2V2
 						Pk2.RunScript(KONST.USERID_WR_PREP, 1);
 					}
 
-					//displayStatusWindow.Text = string.Format("reduced={0} max={1} dlidx={2}\n", reducedDownloadIndex, maxDownloadIndex, downloadIndex);
-					//this.Update();
-					//Thread.Sleep(5000);
-
 					int dataIndex = 0;
-					int bytesWrittenBeforeThisRound = 0;
+					int wordsWrittenBeforeThisRound = 0;
 
 					while (dataIndex < downloadIndex)
 					{
-						bytesWrittenBeforeThisRound = dataIndex;
+						wordsWrittenBeforeThisRound = dataIndex / bytesPerID;
 						dataIndex = Pk2.DataClrAndDownload(downloadBuffer, dataIndex);
 						while (dataIndex < reducedDownloadIndex)
 						{
 							dataIndex = Pk2.DataDownload(downloadBuffer, dataIndex, reducedDownloadIndex);
 						}
-						//Pk2.RunScript(KONST.USERID_WR, (dataIndex + 63) / 64);
-						if (Pk2.PartHasCustomerOTP())
-							Pk2.RunScript(KONST.USERID_WR, ((dataIndex - bytesWrittenBeforeThisRound) / wordsPerWrite) / bytesPerID);
-						else
-							Pk2.RunScript(KONST.USERID_WR, (dataIndex + 63) / 64);
+
+						int scriptRuns = (dataIndex / bytesPerID - wordsWrittenBeforeThisRound) / wordsPerWrite;
+
+						Pk2.RunScript(KONST.USERID_WR, scriptRuns);
+						
 						reducedDownloadIndex += maxDownloadIndex;
 						if (reducedDownloadIndex > downloadIndex)
 						{
 							reducedDownloadIndex = downloadIndex;
 						}
-						//displayStatusWindow.Text = string.Format("reduced={0} max={1} dlidx={2}\n", reducedDownloadIndex, maxDownloadIndex, downloadIndex);
+						//displayStatusWindow.Text = string.Format("scriptRuns={0} max={1} dlidx={2} didx={3}\n", scriptRuns, maxDownloadIndex, downloadIndex, dataIndex);
+						//displayStatusWindow.Text = string.Format("reduced={0} max={1} dlidx={2} didx={3}\n", reducedDownloadIndex, maxDownloadIndex, downloadIndex, dataIndex);
 						//this.Update();
 						//Thread.Sleep(5000);
-
 					}
 
 					Pk2.RunScript(KONST.PROG_EXIT, 1);
@@ -7133,7 +7130,7 @@ namespace PICkit2V2
 
 
 						progressBar1.PerformStep();
-					} while (wordsRead <= endOfBuffer && !stopOperation);
+					} while (wordsRead < endOfBuffer && !stopOperation);
 					Pk2.RunScript(KONST.PROG_EXIT, 1);
 				}
 			}
