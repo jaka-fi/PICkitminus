@@ -1,15 +1,15 @@
 PKM software suite
 ==================
 
-__Update 20.11.2026. The software name will change to PKM programmer. The Github URL will then change too. I try to get the downloads back with the new software name within few weeks. Thank you for your patience.__
+__Update 4.12.2026. The device file has been cleared from all copyrighted devices and scripts. It is moved to a [separate repository](https://github.com/jaka-fi/PK2DeviceFile) and must be downloaded separately. The first release with the new name PKM is available to download, see 'Releases'.__
 
 You can use your trusty old PICkit2 and PICkit3 with the new Microchip PIC microcontrollers with PKM. It adds support for many chips not covered by the original PICkit software. This repository has the GUI version of the software. See my another repository for the command line version, pk2cmd. Both will automatically detect PICkit2, PICkit3 and PKOB. The PICkit3 firmware is improved and now supports all the features as PICkit2 does.
 
-![pickit2_pic18f26k83](https://github.com/user-attachments/assets/9ed3ad52-864f-4cc0-949c-1b05b7e3892c)
+<img width="540" height="658" alt="PKM" src="https://github.com/user-attachments/assets/fd766ad4-81c5-4c19-969f-c6fdd086b113" />
 
 Features
 --------
-- Supports 1588 devices, see [here](https://github.com/jaka-fi/PICkitminus/blob/master/PICkitminus_supported_devices.txt) for list
+- Supports 1410 devices, see [here](https://github.com/jaka-fi/PK2DeviceFile) for list
 - Supports PICkit2 and PICkit3 programmers, including clones and derivatives like PKOB, PICkit3.5 or [PK2M](http://kair.us/projects/pk2m_programmer/index.html)
 - Improved auto detection of parts
 - Programmer-to-go support with PICkit2 and PICkit3
